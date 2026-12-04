@@ -32,7 +32,7 @@ export default function Gallery({ images }: { images: Img[] }) {
               type="button"
               onClick={() => setActive(i)}
               aria-label={`View larger: ${img.alt}`}
-              className="group block w-full"
+              className="group block w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             >
               <span
                 className="media media-zoom block w-full"
@@ -81,7 +81,7 @@ export default function Gallery({ images }: { images: Img[] }) {
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-5">
               <p className="max-w-[620px] text-sm leading-6 text-ivory/70">
                 {current.alt}
               </p>

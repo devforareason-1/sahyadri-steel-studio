@@ -16,7 +16,7 @@ const plates = [
 
 export default function Spaces() {
   return (
-    <section id="spaces" aria-labelledby="spaces-title" className="section pt-(--space-passage)!">
+    <section id="spaces" aria-labelledby="spaces-title" className="section scroll-mt-24 pt-(--space-passage)!">
       <div className="shell">
         <SectionHeading
           id="spaces-title"
@@ -37,7 +37,9 @@ export default function Spaces() {
                   <div className={`media media-zoom ${plate.aspect}`}>
                     <Photo image={s.image} sizes={plate.sizes} />
                   </div>
-                  <h3 className={`display mt-5 flex items-baseline gap-3 ${plate.name}`}>
+                  <h3
+                    className={`display mt-5 flex items-baseline gap-3 transition-opacity duration-300 group-hover:opacity-80 ${plate.name}`}
+                  >
                     {s.title}
                     <ArrowRight
                       aria-hidden="true"

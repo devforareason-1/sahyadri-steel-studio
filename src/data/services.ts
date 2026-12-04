@@ -15,8 +15,8 @@ export type Service = {
   whatsappMessage: string;
 };
 
-// Steel kitchens and their accessories lead: they are most of the studio's
-// work. Wardrobes and vanities follow; full homes are taken on as well.
+// Core offerings for Sahyadri Steel Studio: stainless-steel kitchens lead,
+// followed by glass & steel wardrobes, vanity units, and full-home interiors.
 export const services: Service[] = [
   {
     slug: "stainless-steel-kitchens",

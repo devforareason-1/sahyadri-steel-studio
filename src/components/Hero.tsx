@@ -67,10 +67,10 @@ function Copy() {
     <>
       {/* What the studio does, in words, from the first frame: the film is only the
           setting for it. */}
-      <p className="max-w-[34ch] text-[clamp(1.05rem,1.7vw,1.35rem)] leading-snug text-ivory [text-shadow:0_1px_2px_rgb(0_0_0/0.8),0_0_18px_rgb(0_0_0/0.6)]">
+      <p className="max-w-[34ch] text-[clamp(1.05rem,1.7vw,1.35rem)] leading-snug text-ivory [text-shadow:0_2px_6px_rgb(0_0_0/0.85),0_0_22px_rgb(0_0_0/0.65)]">
         Stainless-steel kitchens, wardrobes and vanities that won&rsquo;t swell, warp or
         rot in the monsoon.
-        <span className="mt-2 block text-[0.85em] text-ivory/85">
+        <span className="mt-2 block text-[0.85em] text-ivory/90">
           A women-led design studio in Shivamogga and Udupi.
         </span>
       </p>
@@ -87,11 +87,11 @@ function Name({ className = "" }: { className?: string }) {
     <h1 id="hero-title" data-hero-name className={`flex flex-col items-center leading-none ${className}`}>
       {/* Set in capitals by CSS, so search engines and screen readers get
           the name as written: "Sahyadri Steel Studio". */}
-      <span className="font-serif text-[clamp(2.8rem,7.5vw,6.5rem)] font-light uppercase [text-shadow:0_0_60px_rgb(255_226_180/0.25)]">
+      <span className="font-serif text-[clamp(2.8rem,7.5vw,6.5rem)] font-light uppercase [text-shadow:0_4px_28px_rgb(0_0_0/0.65),0_0_60px_rgb(255_226_180/0.22)]">
         Sahyadri
       </span>{" "}
       <span aria-hidden="true" className="steel-rule my-[clamp(12px,1.6vw,22px)] w-full" />
-      <span className="text-[clamp(12px,1.35vw,17px)] font-semibold uppercase tracking-[0.62em] text-ivory [text-shadow:0_1px_2px_rgb(0_0_0/0.9),0_0_18px_rgb(0_0_0/0.75)]">
+      <span className="text-[clamp(12px,1.35vw,17px)] font-semibold uppercase tracking-[0.62em] text-ivory [text-shadow:0_2px_6px_rgb(0_0_0/0.92),0_0_20px_rgb(0_0_0/0.75)]">
         Steel Studio
       </span>
     </h1>
@@ -157,7 +157,7 @@ function Scrim({ opacity }: { opacity?: MotionValue<number> }) {
       data-late
       aria-hidden="true"
       style={{ opacity }}
-      className="absolute inset-0 bg-[radial-gradient(ellipse_95%_14%_at_50%_36%,rgb(43_33_27/0.7),transparent)] sm:bg-[radial-gradient(ellipse_56%_38%_at_50%_54%,rgb(43_33_27/0.78),transparent)]"
+      className="absolute inset-0 bg-[radial-gradient(ellipse_95%_16%_at_50%_36%,rgb(43_33_27/0.52),transparent)] sm:bg-[radial-gradient(ellipse_58%_40%_at_50%_54%,rgb(43_33_27/0.62),transparent)]"
     />
   );
 }
