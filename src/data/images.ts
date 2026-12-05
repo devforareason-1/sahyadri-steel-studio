@@ -29,14 +29,16 @@ export type Img = {
 };
 
 export const images = {
-  /* Kitchens */
-  // The home page's opening scene: starts in the dark, and scrolling switches
-  // on its three pendants. Hero.tsx places the light on them, so another photo
-  // here needs its LAMP_ positions updating.
-  kitchenIsland: {
-    src: unsplash("photo-1582417746335-b781b445c610"),
-    alt: "Kitchen island with a pale stone counter under three warm pendant lights, in a dark room",
+  /* Home page */
+  // The hero's one photograph (Hero.tsx), portrait 4:5: a coloured front
+  // opening onto steel. A stand-in until the shoot's "hand on a brushed-steel
+  // drawer front" still replaces it.
+  heroPortrait: {
+    src: "/images/accessories/drawers.jpg",
+    alt: "Two cream drawer fronts pulled open to show brushed-steel drawer boxes inside a charcoal kitchen island",
   },
+
+  /* Kitchens */
   kitchenSteel: {
     src: unsplash("photo-1639405069836-f82aa6dcb900"),
     alt: "Kitchen with metallic graphite cabinetry, built-in steel appliances and a stone island",

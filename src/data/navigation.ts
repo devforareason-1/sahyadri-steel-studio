@@ -1,10 +1,9 @@
-// The homepage's sections, in page order. Each room's own page is reached
-// from Spaces and from the footer's list of solutions.
+// The main navigation. "Spaces" opens the list of solution pages (Header.tsx);
+// the header's own button, "Visit", leads to the studios and the booking form.
 export const navigation = [
-  { label: "Studio", href: "/#about" },
+  { label: "Kitchens", href: "/services/stainless-steel-kitchens" },
   { label: "Spaces", href: "/#spaces" },
-  { label: "Projects", href: "/#projects" },
-  { label: "Finishes", href: "/#finishes" },
-  { label: "Process", href: "/#process" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Materials", href: "/finishes" },
+  { label: "Process", href: "/process" },
+  { label: "Studio", href: "/#about" },
 ];

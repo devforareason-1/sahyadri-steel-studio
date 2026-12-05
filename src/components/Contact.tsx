@@ -1,4 +1,7 @@
-import { site } from "@/data/site";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { site, whatsappUrl } from "@/data/site";
+import WhatsAppIcon from "./WhatsAppIcon";
 import {
   ContactDirectLinks,
   ContactStudioList,
@@ -13,10 +16,48 @@ const steps = [
   "We plan a consultation and prepare a clear quotation.",
 ];
 
-// Where the whole page has been heading: the largest line after the film, and
-// the form straight under it, with the other ways in beside it.
+// The home page ends with an invitation to visit: the two studios and two
+// ways in, booking or WhatsApp. The full form lives on /contact.
+function Visit() {
+  return (
+    <section id="contact" aria-labelledby="contact-title" className="section">
+      <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-0">
+        <div className="lg:col-span-5">
+          <Reveal>
+            <h2 id="contact-title" className="display h-lg">
+              Visit the studio.
+            </h2>
+          </Reveal>
+          <p className="lede mt-6 max-w-[44ch]">
+            Open the drawers, feel the steel and hold the finishes in daylight.
+            Tell us a day that suits you, or start the conversation on
+            WhatsApp.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/contact" className="btn btn-primary">
+              Book a studio visit
+              <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
+            </Link>
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+              <WhatsAppIcon size={17} />
+              Plan on WhatsApp
+            </a>
+          </div>
+          {site.replyPromise && <p className="note mt-5">{site.replyPromise}</p>}
+        </div>
+
+        <div className="lg:col-span-6 lg:col-start-7">
+          <ContactStudioList />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// /contact: the form, with the other ways in beside it.
 export default function Contact({ standalone = false }: { standalone?: boolean }) {
-  const Heading = standalone ? "h1" : "h2";
+  if (!standalone) return <Visit />;
+  const Heading = "h1";
   return (
     <>
       <section

@@ -47,7 +47,7 @@ export const services: Service[] = [
     title: "Stainless-Steel Kitchens",
     kicker: "Steel, drawer by drawer",
     summary:
-      "Stainless-steel kitchen accessories and cabinets: baskets, pull-outs, tall units and corner systems, sized to your kitchen.",
+      "Kitchens planned around how your family cooks: stainless-steel cabinets inside, and the colour, stone and handles you choose outside.",
     searchDescription:
       "Stainless-steel modular kitchens in Shivamogga and Udupi: plate baskets, pull-outs, tall pantry units and corner systems, planned around your kitchen.",
     intro:
@@ -136,7 +136,7 @@ export const services: Service[] = [
     title: "Glass & Steel Wardrobes",
     kicker: "Order, behind glass",
     summary:
-      "Wardrobes in glass and steel: sliding or hinged shutters, lit interiors and steel fittings that will not warp with the monsoon.",
+      "Wardrobes in glass and steel: sliding or hinged shutters, lit interiors and steel fittings that keep their line for years.",
     searchDescription:
       "Glass and steel wardrobes in Shivamogga and Udupi, with sliding or hinged shutters, lit interiors and steel fittings that never swell or warp.",
     intro:

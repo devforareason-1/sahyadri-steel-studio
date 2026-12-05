@@ -1,42 +1,55 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { images } from "@/data/images";
+import Photo from "./Photo";
 import Reveal from "./Reveal";
 
 const reasons = [
-  { title: "No wood.", text: "Steel carcasses and fittings throughout, so nothing swells, warps or rots.", lead: true },
-  { title: "Water & steam.", text: "Made for sinks, monsoons and bathrooms that never quite dry." },
-  { title: "Termites & fire.", text: "Nothing for pests to eat, and a carcass that will not feed a fire." },
-  { title: "Wipe-clean.", text: "Non-porous surfaces with no grain for food or damp to settle in." },
+  { title: "No wood", text: "Carcasses, shelves and fittings are steel, so nothing swells, warps or rots." },
+  { title: "Water and steam", text: "Made for sinks, monsoons and bathrooms that never quite dry." },
+  { title: "Termites and fire", text: "Nothing for pests to eat, and a carcass that will not feed a fire." },
+  { title: "Wipe-clean", text: "Non-porous surfaces with no grain for food or damp to settle in." },
 ];
 
-// The case for the material and the studio's one big promise, so it gets the
-// largest type on the page after the film: a schedule of reasons in big letters.
+// The material: what the cabinet is made of (steel) and what you see (the
+// finish you choose). This is the one place on the home page that talks
+// about the monsoon. After the shoot, the photograph becomes the open-door
+// moment: a lacquered front swinging open onto the steel box.
 export default function WhySteel() {
   return (
-    <section
-      id="why-steel"
-      data-tone="light"
-      aria-labelledby="why-steel-title"
-      className="section border-b border-line bg-ivory"
-    >
-      <div className="shell">
-        <Reveal>
-          <h2 id="why-steel-title" className="display h-md">
-            Built for <em>Indian homes.</em>
-          </h2>
+    <section id="material" aria-labelledby="material-title" className="section border-b border-line">
+      <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-0">
+        <Reveal variant="media" className="lg:col-span-5">
+          <div className="media aspect-[4/5] w-full max-w-[520px]">
+            <Photo image={images.accessoryTandem} sizes="(max-width: 1024px) 92vw, 40vw" />
+          </div>
         </Reveal>
 
-        <dl className="mt-10 border-b border-steel-line lg:mt-14">
-          {reasons.map((r) => (
-            <Reveal
-              key={r.title}
-              className="grid gap-x-6 gap-y-3 border-t border-steel-line py-6 lg:grid-cols-12 lg:items-baseline lg:py-8"
-            >
-              <dt className={`display lg:col-span-8 ${r.lead ? "h-peak" : "h-lg"}`}>
-                {r.lead ? <em>{r.title}</em> : r.title}
-              </dt>
-              <dd className="lede lg:col-span-4">{r.text}</dd>
-            </Reveal>
-          ))}
-        </dl>
+        <div className="lg:col-span-6 lg:col-start-7 lg:self-center">
+          <h2 id="material-title" className="display h-lg">
+            Colour outside. <em>Steel inside.</em>
+          </h2>
+          <p className="lede mt-6 max-w-[54ch]">
+            The fronts are yours: lacquer in a RAL colour, glass, stone or
+            concrete finishes. Behind them, every box, shelf and fitting is
+            stainless steel, so a monsoon, a leaking trap or a steaming pot
+            has nothing to swell or rot.
+          </p>
+
+          <dl className="mt-8 grid gap-x-8 border-t border-steel-line-strong sm:grid-cols-2">
+            {reasons.map((r) => (
+              <div key={r.title} className="border-b border-steel-line-strong py-4">
+                <dt className="font-medium">{r.title}</dt>
+                <dd className="note mt-1">{r.text}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <Link href="/finishes" className="link-line mt-8">
+            Try the finish builder
+            <ArrowRight size={15} strokeWidth={1.6} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );

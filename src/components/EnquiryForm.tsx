@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowRight,
@@ -117,7 +116,6 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export default function EnquiryForm() {
-  const pathname = usePathname();
   const { pick, hasCustomized, clearCustomized } = useFinish();
   const [values, setValues] = useState<Values>(empty);
   const [projectEdited, setProjectEdited] = useState(false);
@@ -561,7 +559,7 @@ export default function EnquiryForm() {
               <p className={label}>Selected kitchen finishes</p>
               <div className="flex items-baseline gap-4">
                 <Link
-                  href={pathname === "/" ? "/#finishes" : "/finishes"}
+                  href="/finishes"
                   className="text-[13px] text-steel-ink underline underline-offset-4 hover:text-graphite"
                 >
                   Adjust

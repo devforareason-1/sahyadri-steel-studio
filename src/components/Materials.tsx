@@ -111,8 +111,8 @@ function isSamePreset(a: KitchenFinish, b: KitchenFinish) {
   );
 }
 
-// The home page shows the finish builder alone, and links to /finishes,
-// which carries the whole library (`library`) above it.
+// The kitchens page shows the finish builder alone; /finishes carries the
+// whole library (`library`) above it.
 export default function Materials({
   library = false,
   standalone = false,
@@ -128,7 +128,7 @@ export default function Materials({
   const tab = tabOverride ?? defaultTab;
   const set = (next: Partial<Pick>) => updatePick(next);
   const frontOptions = catalogue.find((c) => c.key === tab)!.finishes;
-  const quoteHref = standalone ? "/contact" : "/#contact";
+  const quoteHref = "/contact";
 
   return (
     <section
@@ -391,7 +391,7 @@ export default function Materials({
                   data-enquiry-project="Stainless-steel kitchen"
                   className="btn btn-primary self-start"
                 >
-                  Request a Quote
+                  Book a studio visit
                   <ArrowRight size={16} strokeWidth={1.6} />
                 </Link>
                 <a

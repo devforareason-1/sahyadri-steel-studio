@@ -149,7 +149,7 @@ export default function ProcessPage() {
           </h2>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-5">
             <Link href="/contact" className="btn btn-primary self-start">
-              Request a Quote
+              Book a studio visit
               <ArrowRight size={16} strokeWidth={1.6} />
             </Link>
             <a

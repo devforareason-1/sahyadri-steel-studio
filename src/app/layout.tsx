@@ -18,9 +18,8 @@ const display = Fraunces({
   style: ["normal", "italic"],
   axes: ["opsz"],
   display: "swap",
-  // The home page's name arrives with the film, after the font does. Preloading
-  // would only hold back the first paint on a slow phone.
-  preload: false,
+  // The home page's headline is set in it and is the first thing painted.
+  preload: true,
 });
 
 const sans = Geist({
@@ -85,16 +84,11 @@ export default function RootLayout({
     >
       <body className="flex min-h-screen flex-col">
         <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="reload")sessionStorage.removeItem("sahyadri-film-played");if(sessionStorage.getItem("sahyadri-film-played"))document.documentElement.dataset.filmSeen=""}catch(e){}`,
-          }}
-        />
-        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(businessJsonLd(homeDescription)) }}
         />
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}.hero-scene [data-lit]{mask-image:none!important;-webkit-mask-image:none!important}.hero-scene [data-late]{opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important}.hero-scene h1{letter-spacing:.2em}.hero-skip{display:none}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}`}</style>
         </noscript>
         <a
           href="#main"

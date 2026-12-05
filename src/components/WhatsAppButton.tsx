@@ -67,7 +67,7 @@ export default function WhatsAppButton() {
         hidden ? "pointer-events-none translate-y-6 opacity-0" : ""
       }`}
     >
-      <span className="text-[#3ccf74]"><WhatsAppIcon size={22} /></span>
+      <span className="text-champagne"><WhatsAppIcon size={22} /></span>
       <span className="hidden text-[13px] font-medium md:inline">
         Chat with us
       </span>

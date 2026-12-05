@@ -139,7 +139,7 @@ export default function InstagramFeed() {
 
         <Reveal className="mt-12 flex flex-wrap items-end justify-between gap-8 lg:mt-16">
           <h2 id="instagram-title" className="display h-lg">
-            From the <em>studio floor.</em>
+            From the studio.
           </h2>
           <div className="flex items-center gap-3">
             <a

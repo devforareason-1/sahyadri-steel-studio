@@ -201,7 +201,7 @@ export default function Projects({ standalone = false }: { standalone?: boolean 
           </p>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-5">
             <Link href={quoteHref} className="btn btn-primary self-start">
-              Request a Quote
+              Book a studio visit
               <ArrowRight size={16} strokeWidth={1.6} />
             </Link>
             {!standalone && (
