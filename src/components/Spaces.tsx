@@ -5,18 +5,16 @@ import Photo from "./Photo";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 
-// Four rooms laid out like a magazine spread, a large plate beside a narrow one
-// and then the reverse. Kitchens lead, as they are most of the studio's work.
-const plates = [
-  { cell: "lg:col-span-8", aspect: "aspect-[4/3]", sizes: "(max-width: 1024px) 100vw, 64vw", name: "h-lg" },
-  { cell: "lg:col-span-4 lg:self-end", aspect: "aspect-[4/3] lg:aspect-[3/4]", sizes: "(max-width: 1024px) 100vw, 32vw", name: "h-md" },
-  { cell: "lg:col-span-4 lg:self-start", aspect: "aspect-[4/3] lg:aspect-[3/4]", sizes: "(max-width: 1024px) 100vw, 32vw", name: "h-md" },
-  { cell: "lg:col-span-8", aspect: "aspect-[4/3]", sizes: "(max-width: 1024px) 100vw, 64vw", name: "h-md" },
-];
-
+// Four core studio spaces laid out in an aligned 2-column grid with matching
+// 4:3 plates so row edges, titles, and action links stay level across viewports.
 export default function Spaces() {
   return (
-    <section id="spaces" aria-labelledby="spaces-title" className="section pt-(--space-passage)!">
+    <section
+      id="spaces"
+      data-tone="light"
+      aria-labelledby="spaces-title"
+      className="section scroll-mt-24 bg-ivory pt-(--space-passage)!"
+    >
       <div className="shell">
         <SectionHeading
           id="spaces-title"
@@ -28,29 +26,42 @@ export default function Spaces() {
           intro="Each is designed to your space and routines, finished to your taste, and built in stainless steel."
         />
 
-        <ul className="mt-12 grid gap-x-6 gap-y-12 lg:mt-16 lg:grid-cols-12 lg:gap-y-20">
-          {services.map((s, i) => {
-            const plate = plates[i % plates.length];
-            return (
-              <Reveal as="li" key={s.slug} className={plate.cell}>
-                <Link href={`/services/${s.slug}`} className="group block">
-                  <div className={`media media-zoom ${plate.aspect}`}>
-                    <Photo image={s.image} sizes={plate.sizes} />
-                  </div>
-                  <h3 className={`display mt-5 flex items-baseline gap-3 ${plate.name}`}>
-                    {s.title}
-                    <ArrowRight
-                      aria-hidden="true"
-                      size={22}
-                      strokeWidth={1.4}
-                      className="shrink-0 self-center transition-transform duration-300 group-hover:translate-x-1.5"
-                    />
-                  </h3>
-                  <p className="note mt-3 max-w-[480px]">{s.summary}</p>
-                </Link>
-              </Reveal>
-            );
-          })}
+        <ul className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:mt-16 lg:gap-y-16">
+          {services.map((s) => (
+            <Reveal as="li" key={s.slug} className="flex">
+              <Link
+                href={`/services/${s.slug}`}
+                className="group flex w-full flex-col border-b border-line pb-8 transition-colors duration-200 hover:border-graphite/55"
+              >
+                <div className="media media-zoom aspect-[4/3] w-full shrink-0 border border-line bg-travertine transition-colors duration-200 group-hover:border-graphite/35">
+                  <Photo
+                    image={s.image}
+                    sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 44vw"
+                  />
+                </div>
+                <span className="numeral mt-5 text-[13px] text-steel-ink">{s.number}</span>
+                <h3 className="display h-md mt-2 flex items-baseline justify-between gap-3 transition-colors duration-200 group-hover:text-champagne-ink">
+                  <span>{s.title}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    size={20}
+                    strokeWidth={1.4}
+                    className="shrink-0 self-center text-champagne-ink transition-transform duration-200 group-hover:translate-x-1.5"
+                  />
+                </h3>
+                <p className="note mt-3 flex-1 max-w-[500px]">{s.summary}</p>
+                <span className="mt-4 inline-flex items-center gap-2 text-[14px] font-medium text-graphite transition-colors duration-200 group-hover:text-champagne-ink">
+                  Explore {s.title.toLowerCase()}
+                  <ArrowRight
+                    aria-hidden="true"
+                    size={14}
+                    strokeWidth={1.6}
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </span>
+              </Link>
+            </Reveal>
+          ))}
         </ul>
       </div>
     </section>

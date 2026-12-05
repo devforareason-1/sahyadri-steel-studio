@@ -36,7 +36,12 @@ export default function Partners() {
   if (partners.length === 0) return null;
 
   return (
-    <section id="partners" aria-labelledby="partners-title" className="section-tight">
+    <section
+      id="partners"
+      data-tone="stone"
+      aria-labelledby="partners-title"
+      className="section-tight border-y border-line bg-ivory-deep"
+    >
       <div className="shell">
         <Reveal className="grid gap-4 lg:grid-cols-12 lg:items-baseline lg:gap-0">
           <h2 id="partners-title" className="display h-md lg:col-span-5">
@@ -49,7 +54,7 @@ export default function Partners() {
         </Reveal>
 
         <Reveal delay={120}>
-          <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:mt-14 lg:grid-cols-6">
+          <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-9 border-t border-steel-line pt-8 sm:grid-cols-3 lg:mt-12 lg:grid-cols-6">
             {partners.map((p) => (
               <Mark key={p.name} partner={p} />
             ))}

@@ -8,17 +8,19 @@ export default function SectionHeading({
   intro,
   dark = false,
   id,
+  as: Tag = "h2",
 }: {
   title: ReactNode;
   intro?: ReactNode;
   dark?: boolean;
   id?: string;
+  as?: "h1" | "h2";
 }) {
   return (
     <Reveal className="max-w-[920px]">
-      <h2 id={id} className="display h-lg">
+      <Tag id={id} className="display h-lg">
         {title}
-      </h2>
+      </Tag>
       {intro && (
         <p className={`lede mt-6 max-w-[620px] ${dark ? "text-ivory/75" : ""}`}>{intro}</p>
       )}

@@ -32,10 +32,10 @@ export default function Gallery({ images }: { images: Img[] }) {
               type="button"
               onClick={() => setActive(i)}
               aria-label={`View larger: ${img.alt}`}
-              className="group block w-full"
+              className="group block w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             >
               <span
-                className="media media-zoom block w-full"
+                className="media media-zoom block w-full border border-line transition-colors duration-200 group-hover:border-graphite/40"
                 style={{ aspectRatio: img.ratio ?? 4 / 3 }}
               >
                 <Photo image={img} sizes="(min-width: 1024px) 33vw, 50vw" />
@@ -77,11 +77,11 @@ export default function Gallery({ images }: { images: Img[] }) {
 
             <div className="relative mt-4 min-h-0 flex-1">
               <div className="media absolute inset-0 bg-graphite-soft">
-                <Photo key={current.src} image={current} sizes="100vw" fit="contain" className="fade-up" />
+                <Photo key={current.src} image={current} sizes="95vw" fit="contain" loading="eager" className="fade-up" />
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-5">
               <p className="max-w-[620px] text-sm leading-6 text-ivory/70">
                 {current.alt}
               </p>

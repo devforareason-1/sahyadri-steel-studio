@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { services } from "@/data/services";
-import { locations, showFooterMap, site, telLink, whatsappUrl } from "@/data/site";
+import { locations, site, telLink, whatsappUrl } from "@/data/site";
 import { navigation } from "@/data/navigation";
+import FooterMap from "./FooterMap";
 import InstagramIcon from "./InstagramIcon";
 import WhatsAppIcon from "./WhatsAppIcon";
 import Wordmark from "./Wordmark";
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div>
+    <div className="min-w-0">
       <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-ivory/65">
         {title}
       </p>
-      <div className="mt-3 flex flex-col items-start gap-0 text-[15px] text-ivory/70 lg:mt-5 lg:gap-2.5">
+      <div className="mt-3 flex min-w-0 flex-col items-start gap-0 text-[15px] text-ivory/70 lg:mt-5 lg:gap-2.5">
         {children}
       </div>
     </div>
@@ -78,7 +79,7 @@ export default function Footer() {
             <Column title="Studios">
               {locations.map((loc) => (
                 <div key={loc.slug}>
-                  <Link href="/#studios" className={`text-ivory ${linkClass}`}>
+                  <Link href="/contact#studios-map" className={`text-ivory ${linkClass}`}>
                     {loc.city}
                   </Link>
                   {loc.address && <p className="mt-1 text-[13px] leading-5 text-ivory/65">{loc.address}</p>}
@@ -88,15 +89,18 @@ export default function Footer() {
 
             <Column title="Contact">
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={`${linkClass} flex-wrap gap-x-1.5`}>
-                WhatsApp <span className="whitespace-nowrap">{site.whatsappDisplay}</span>
+                WhatsApp
+                {site.whatsappDisplay !== site.phone && (
+                  <span className="whitespace-nowrap">{site.whatsappDisplay}</span>
+                )}
               </a>
               {site.phone && (
-                <a href={telLink(site.phone)} className={linkClass}>
-                  {site.phone}
+                <a href={telLink(site.phone)} className={`${linkClass} flex-wrap gap-x-1.5`}>
+                  Call <span className="whitespace-nowrap">{site.phone}</span>
                 </a>
               )}
               {site.email && (
-                <a href={`mailto:${site.email}`} className={linkClass}>
+                <a href={`mailto:${site.email}`} className={`${linkClass} max-w-full break-all`}>
                   {site.email}
                 </a>
               )}
@@ -107,33 +111,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {showFooterMap && locations.filter((l) => l.mapUrl).map((loc) => (
-          <div key={loc.slug} className="mt-14">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-ivory/65">
-                Find our {loc.city} studio
-              </p>
-              <a
-                href={loc.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center text-[15px] underline underline-offset-4 hover:text-ivory"
-              >
-                Open in Google Maps
-              </a>
-            </div>
-            <iframe
-              title={`Map of the Sahyadri Steel Studio ${loc.city} studio`}
-              src={
-                loc.mapEmbed ||
-                `https://www.google.com/maps?q=${encodeURIComponent(`Sahyadri Steel Studio ${loc.city}`)}&output=embed`
-              }
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="mt-2 h-72 w-full border border-ivory/25 sm:h-80"
-            />
-          </div>
-        ))}
+        <FooterMap />
 
         <span className="dim mt-14" aria-hidden="true" />
         <div className="flex flex-col items-center gap-3 py-8 text-center text-[13px] text-ivory/65 sm:flex-row sm:justify-between sm:text-left">

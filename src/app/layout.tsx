@@ -2,12 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
+import { FinishProvider } from "@/components/FinishContext";
 import Footer from "@/components/Footer";
 import MotionProvider from "@/components/MotionProvider";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { site } from "@/data/site";
 import { businessJsonLd, serializeJsonLd } from "@/lib/structured-data";
-import { homeDescription, homeTitle } from "@/lib/metadata";
+import { defaultOgImage, homeDescription, homeTitle } from "@/lib/metadata";
 
 // A warm old-style serif with a real italic for headlines, a precise sans for
 // everything you read, and its mono for figures only.
@@ -38,7 +39,7 @@ const mono = Geist_Mono({
 // Defaults for pages that set none of their own (such as the 404 page).
 // Each indexed page sets its full metadata through lib/metadata.ts.
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url + "/"),
+  metadataBase: new URL(`${site.url}/`),
   title: {
     default: homeTitle,
     template: "%s | Sahyadri Steel Studio",
@@ -50,8 +51,15 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: homeTitle,
     description: homeDescription,
+    url: "/",
+    images: [defaultOgImage],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: {
+    card: "summary_large_image",
+    title: homeTitle,
+    description: homeDescription,
+    images: [defaultOgImage.url],
+  },
   // Only the live production site is indexed. Previews and local builds stay
   // hidden from search engines, so this can't be forgotten at launch.
   robots:
@@ -76,25 +84,32 @@ export default function RootLayout({
     >
       <body className="flex min-h-screen flex-col">
         <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="reload")sessionStorage.removeItem("sahyadri-film-played");if(sessionStorage.getItem("sahyadri-film-played"))document.documentElement.dataset.filmSeen=""}catch(e){}`,
+          }}
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(businessJsonLd(homeDescription)) }}
         />
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}.hero-scene [data-lit]{mask-image:none!important;-webkit-mask-image:none!important}.hero-scene [data-late]{opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important}.hero-scene h1{letter-spacing:.2em}.hero-skip{display:none}`}</style>
         </noscript>
         <a
           href="#main"
-          className="sr-only z-[100] bg-graphite px-5 py-3 text-xs text-ivory focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-[100] bg-graphite px-5 py-3 text-[13px] text-ivory focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to content
         </a>
         <MotionProvider>
-          <Header />
-          <div id="main" className="flex-1">
-            {children}
-          </div>
-          <Footer />
-          <WhatsAppButton />
+          <FinishProvider>
+            <Header />
+            <div id="main" className="flex-1">
+              {children}
+            </div>
+            <Footer />
+            <WhatsAppButton />
+          </FinishProvider>
         </MotionProvider>
       </body>
     </html>

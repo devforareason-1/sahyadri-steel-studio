@@ -1,10 +1,11 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { accessories } from "@/data/content";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
 
-// The fittings the studio plans into a kitchen, as a catalogue page. The product
-// photographs are small, so the images stay small enough to keep them sharp,
-// with the heading alongside on wide screens.
+// The fittings the studio plans into a kitchen, sized consistently at 4:5 (800x1000)
+// with uniform row alignment alongside the sticky section intro.
 export default function Accessories() {
   return (
     <section aria-labelledby="accessories-title" data-tone="light" className="section">
@@ -18,20 +19,27 @@ export default function Accessories() {
             of a cabinet to you, chosen with you for the way your kitchen works.
           </p>
           <p className="caption mt-6 max-w-[360px]">
-            Photographs for illustration. Fittings in your kitchen are confirmed
-            at the design stage.
+            Studio visuals for illustration. Exact steel basket widths and
+            hardware are confirmed at laser measurement.
           </p>
+          <Link href="/finishes" className="link-line mt-6">
+            Explore finishes &amp; try the builder
+            <ArrowRight size={15} strokeWidth={1.6} />
+          </Link>
         </Reveal>
 
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:col-span-8">
+        <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:col-span-8">
           {accessories.map((a) => (
-            <li key={a.name}>
-              <Reveal>
-                <div className="media aspect-[4/5]">
-                  <Photo image={a.image} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 33vw, 50vw" />
+            <li key={a.name} className="flex flex-col border-b border-line pb-5">
+              <Reveal className="group flex flex-1 flex-col">
+                <div className="media media-zoom aspect-[4/5] w-full shrink-0 border border-steel-line bg-steel-tint transition-colors duration-200 group-hover:border-graphite/35">
+                  <Photo
+                    image={a.image}
+                    sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 94vw"
+                  />
                 </div>
-                <h3 className="display h-sm mt-3">{a.name}</h3>
-                <p className="note mt-1.5">{a.text}</p>
+                <h3 className="display h-sm mt-3.5">{a.name}</h3>
+                <p className="note mt-1.5 flex-1">{a.text}</p>
               </Reveal>
             </li>
           ))}

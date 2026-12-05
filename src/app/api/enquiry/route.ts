@@ -1,16 +1,21 @@
 import { NextResponse } from "next/server";
-import { isValidPhone, normalisePhone } from "@/lib/enquiry";
-import { locations, site } from "@/data/site";
+import { isValidEmail, isValidPhone, normalisePhone } from "@/lib/enquiry";
+import { locations } from "@/data/site";
 
-// Receives the enquiry form, checks it, and passes it to the studio's Google
-// Apps Script on the server. The browser gets a real answer, so the page only
-// says "sent" when the hand-over worked.
+// Receives the quote / consultation enquiry form, validates all inputs, assigns
+// a reference ID, and delivers via configured server channels (Resend email API
+// when RESEND_API_KEY + ENQUIRY_TO_EMAIL are present, and/or Google Apps Script).
 
 export const dynamic = "force-dynamic";
 
-// Best-effort limit per address. Serverless instances don't share memory, so
-// this slows a flood rather than stopping it; add Cloudflare Turnstile or
-// Vercel's WAF rate limiting for a hard limit.
+// The Google Apps Script that writes enquiries to the sheet. It lives here,
+// not in data/site.ts, because site.ts is bundled into the browser and anyone
+// holding this URL can post to the sheet directly. Set FORM_ENDPOINT in
+// Vercel; the fallback keeps the form working until then.
+const FALLBACK_FORM_ENDPOINT =
+  "https://script.google.com/macros/s/AKfycbwICyZcW_1KM8eMQ0oS_SZ2c1VsYBxZPXVId6-vXBFKa2A-p5nb90Z_Pl2MEy5fU3Wz/exec";
+const formEndpoint = () => process.env.FORM_ENDPOINT?.trim() || FALLBACK_FORM_ENDPOINT;
+
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
 const hits = new Map<string, number[]>();
@@ -26,16 +31,157 @@ function limited(ip: string) {
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+function escapeHtml(raw: string) {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function makeReferenceId() {
+  const now = new Date();
+  const stamp = [
+    now.getUTCFullYear(),
+    String(now.getUTCMonth() + 1).padStart(2, "0"),
+    String(now.getUTCDate()).padStart(2, "0"),
+  ].join("");
+  const token = crypto.randomUUID().slice(0, 4).toUpperCase();
+  return `SSS-${stamp}-${token}`;
+}
+
+type DeliveryInput = {
+  referenceId: string;
+  name: string;
+  phone: string;
+  email: string;
+  studio: string;
+  project: string;
+  dimensions: string;
+  budget: string;
+  finishes: string;
+  notes: string;
+  message: string;
+  page: string;
+};
+
+async function sendViaResend(payload: DeliveryInput) {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const toRaw = process.env.ENQUIRY_TO_EMAIL?.trim();
+  if (!apiKey || !toRaw) return { attempted: false, ok: false };
+
+  const to = toRaw
+    .split(",")
+    .map((addr) => addr.trim())
+    .filter(Boolean);
+  if (to.length === 0) return { attempted: false, ok: false };
+
+  const from =
+    process.env.ENQUIRY_FROM_EMAIL?.trim() ||
+    "Sahyadri Steel Studio <onboarding@resend.dev>";
+
+  const rows: [string, string][] = [
+    ["Reference", payload.referenceId],
+    ["Name", payload.name],
+    ["Phone / WhatsApp", payload.phone],
+    ...(payload.email ? ([["Email", payload.email]] as [string, string][]) : []),
+    ["Preferred studio", payload.studio],
+    ["Project type", payload.project],
+    ...(payload.dimensions ? ([["Dimensions / requirements", payload.dimensions]] as [string, string][]) : []),
+    ...(payload.budget ? ([["Budget range", payload.budget]] as [string, string][]) : []),
+    ...(payload.finishes ? ([["Selected finishes", payload.finishes]] as [string, string][]) : []),
+    ...(payload.notes ? ([["Additional notes", payload.notes]] as [string, string][]) : []),
+    ...(payload.page ? ([["Submitted from", payload.page]] as [string, string][]) : []),
+  ];
+
+  const plainText = [
+    `New Quote Request (${payload.referenceId})`,
+    "",
+    ...rows.map(([k, v]) => `${k}:\n${v}`),
+  ].join("\n\n");
+
+  const html = `
+    <div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;color:#2b211b;background:#f7f1e8;padding:24px;border:1px solid #cbb49a;">
+      <p style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#825326;margin:0 0 8px;">Sahyadri Steel Studio · New Quote Request</p>
+      <h2 style="margin:0 0 18px;font-weight:400;font-size:22px;">${escapeHtml(payload.studio)} Studio — ${escapeHtml(payload.name)}</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;">
+        ${rows
+          .map(
+            ([k, v]) =>
+              `<tr><td style="padding:10px 12px 10px 0;border-top:1px solid #d9cbb8;color:#665548;vertical-align:top;width:160px;">${escapeHtml(k)}</td><td style="padding:10px 0;border-top:1px solid #d9cbb8;color:#2b211b;white-space:pre-line;">${escapeHtml(v)}</td></tr>`
+          )
+          .join("")}
+      </table>
+    </div>
+  `.trim();
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to,
+      ...(payload.email ? { reply_to: payload.email } : {}),
+      subject: `[Sahyadri Quote ${payload.referenceId}] ${payload.studio} — ${payload.name}`,
+      text: plainText,
+      html,
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Resend answered ${res.status}${errText ? `: ${errText.slice(0, 160)}` : ""}`);
+  }
+  return { attempted: true, ok: true };
+}
+
+async function sendViaWebhook(payload: DeliveryInput) {
+  const endpoint = formEndpoint();
+  if (!endpoint) return { attempted: false, ok: false };
+
+  const fields = new URLSearchParams({
+    referenceId: payload.referenceId,
+    name: payload.name,
+    phone: payload.phone,
+    ...(payload.email ? { email: payload.email } : {}),
+    city: payload.studio,
+    studio: payload.studio,
+    project: payload.project,
+    dimensions: payload.dimensions,
+    budget: payload.budget,
+    ...(payload.finishes ? { finishes: payload.finishes } : {}),
+    message: payload.message,
+    page: payload.page,
+  });
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    body: fields,
+    redirect: "follow",
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Webhook answered ${res.status}`);
+  return { attempted: true, ok: true };
+}
+
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
   if (origin && host && new URL(origin).host !== host) {
     return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (limited(ip)) {
-    return NextResponse.json({ ok: false, error: "too_many" }, { status: 429 });
+    return NextResponse.json(
+      { ok: false, error: "too_many", message: "Too many submissions right now. Please try again in a few minutes or message on WhatsApp." },
+      { status: 429 }
+    );
   }
 
   let body: Record<string, unknown>;
@@ -46,50 +192,98 @@ export async function POST(request: Request) {
   }
 
   // Honeypot: real visitors never fill it. Answer as if it worked.
-  if (text(body.website, 200)) return NextResponse.json({ ok: true });
+  if (text(body.website, 200)) {
+    return NextResponse.json({ ok: true, referenceId: makeReferenceId() });
+  }
 
   const name = text(body.name, 80);
   const phoneRaw = text(body.phone, 20);
+  const email = text(body.email, 120);
   const studio = text(body.studio, 40);
   const project = text(body.project, 200);
 
-  if (
-    name.length < 2 ||
-    !isValidPhone(phoneRaw) ||
-    !locations.some((l) => l.city === studio) ||
-    !project
-  ) {
-    return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
+  const fieldErrors: Record<string, string> = {};
+  if (name.length < 2) fieldErrors.name = "Please enter your full name.";
+  if (!isValidPhone(phoneRaw)) {
+    fieldErrors.phone = "Enter a valid 10-digit mobile number or + country code.";
+  }
+  if (!isValidEmail(email)) {
+    fieldErrors.email = "Please enter a valid email address, or leave it blank.";
+  }
+  if (!locations.some((l) => l.city === studio)) {
+    fieldErrors.studio = "Choose Shivamogga or Udupi studio.";
+  }
+  if (!project) {
+    fieldErrors.project = "Select at least one type of project.";
   }
 
-  const endpoint = process.env.FORM_ENDPOINT || site.formEndpoint;
-  if (!endpoint) {
-    return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
+  if (Object.keys(fieldErrors).length > 0) {
+    return NextResponse.json(
+      { ok: false, error: "invalid", fieldErrors, message: "Please check the highlighted details." },
+      { status: 400 }
+    );
   }
 
-  const fields = new URLSearchParams({
+  const referenceId = makeReferenceId();
+  const payload: DeliveryInput = {
+    referenceId,
     name,
     phone: normalisePhone(phoneRaw),
-    city: studio,
+    email,
     studio,
     project,
     dimensions: text(body.dimensions, 600),
     budget: text(body.budget, 40),
-    message: text(body.message, 1000),
+    finishes: text(body.finishes, 500),
+    notes: text(body.notes, 800),
+    message: text(body.message, 1200),
     page: text(body.page, 300),
-  });
+  };
 
-  try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      body: fields,
-      redirect: "follow",
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) throw new Error(`Apps Script answered ${res.status}`);
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    console.error("Enquiry hand-over failed:", err);
-    return NextResponse.json({ ok: false, error: "upstream" }, { status: 502 });
+  const hasEmailChannel = Boolean(process.env.RESEND_API_KEY?.trim() && process.env.ENQUIRY_TO_EMAIL?.trim());
+  const hasWebhookChannel = Boolean(formEndpoint());
+
+  if (!hasEmailChannel && !hasWebhookChannel) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "not_configured",
+        message: "Direct form delivery is not configured on this server yet. Please send your enquiry via WhatsApp.",
+      },
+      { status: 503 }
+    );
   }
+
+  const results = await Promise.allSettled([
+    sendViaResend(payload),
+    sendViaWebhook(payload),
+  ]);
+
+  const deliveredVia: string[] = [];
+  if (results[0].status === "fulfilled" && results[0].value.ok) deliveredVia.push("email");
+  else if (results[0].status === "rejected") {
+    console.error("Resend enquiry delivery failed:", results[0].reason);
+  }
+
+  if (results[1].status === "fulfilled" && results[1].value.ok) deliveredVia.push("sheet");
+  else if (results[1].status === "rejected") {
+    console.error("Webhook enquiry delivery failed:", results[1].reason);
+  }
+
+  if (deliveredVia.length === 0) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "upstream",
+        message: "We could not reach the studio inbox right now. Please try again or continue on WhatsApp.",
+      },
+      { status: 502 }
+    );
+  }
+
+  return NextResponse.json({
+    ok: true,
+    referenceId,
+    deliveredVia,
+  });
 }

@@ -27,22 +27,37 @@ const steps = [
 
 // How a project runs, measured off along one dimension line from the first
 // conversation to handover. On phones the line becomes a rule above each step.
-export default function Process() {
+export default function Process({
+  standalone = false,
+  showCta = true,
+}: {
+  standalone?: boolean;
+  showCta?: boolean;
+}) {
+  const Heading = standalone ? "h1" : "h2";
   return (
-    <section id="process" aria-labelledby="process-title" className="section">
+    <section
+      id="process"
+      aria-labelledby="process-title"
+      className={`section ${
+        standalone ? "pt-[calc(var(--header-height)+var(--space-passage))]" : ""
+      }`}
+    >
       <div className="shell">
         <Reveal>
-          <h2 id="process-title" className="display h-lg">
+          <Heading id="process-title" className="display h-lg">
             How a space <em>comes together.</em>
-          </h2>
+          </Heading>
         </Reveal>
 
         <ol className="mt-12 grid gap-y-8 lg:mt-16 lg:grid-cols-5">
           {steps.map((step, i) => (
             <Reveal as="li" key={step.title} delay={i * 60}>
-              <span aria-hidden="true" className="dim" />
+              <span aria-hidden="true" className="dim text-steel-line-strong" />
               <div className="mt-5 grid grid-cols-[2.5rem_1fr] lg:block lg:pr-8">
-                <span className="numeral">{String(i + 1).padStart(2, "0")}</span>
+                <span className="numeral text-steel-ink">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
                 <div className="lg:mt-5">
                   <h3 className="display h-sm">{step.title}</h3>
                   <p className="note mt-2">{step.text}</p>
@@ -52,12 +67,19 @@ export default function Process() {
           ))}
         </ol>
 
-        <Reveal className="mt-14">
-          <Link href="/#contact" className="btn btn-primary">
-            Request a Quote
-            <ArrowRight size={16} strokeWidth={1.6} />
-          </Link>
-        </Reveal>
+        {showCta && (
+          <Reveal className="mt-14 flex flex-wrap items-center gap-x-7 gap-y-5">
+            <Link href={standalone ? "/contact" : "/#contact"} className="btn btn-primary self-start">
+              Request a Quote
+              <ArrowRight size={16} strokeWidth={1.6} />
+            </Link>
+            {!standalone && (
+              <Link href="/process" className="link-line">
+                Timelines &amp; build stages
+              </Link>
+            )}
+          </Reveal>
+        )}
       </div>
     </section>
   );
