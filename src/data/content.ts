@@ -160,16 +160,6 @@ export const accessories: { name: string; text: string; image: Img }[] = [
   { name: "Waste bin", text: "A steel bin that stays out of sight inside a cabinet.", image: images.accessoryBin },
 ];
 
-/* ── Studio in numbers ──────────────────────────────────────────────── */
-
-export type Metric = {
-  value: string;
-  label: string;
-};
-
-// Empty array hides the metrics section until verified studio numbers are confirmed.
-export const metrics: Metric[] = [];
-
 /* ── Buyer trust assurances ──────────────────────────────────────────── */
 
 export type TrustAssurance = {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -94,9 +95,13 @@ export default async function ServicePage({ params }: Props) {
         </div>
 
         <div className="relative aspect-[4/3] overflow-hidden border-t border-line bg-travertine lg:aspect-auto lg:border-l lg:border-t-0">
-          <div className="hero-media absolute inset-0">
-            <Photo image={service.image} sizes="(min-width: 1024px) 42vw, 100vw" priority />
-          </div>
+          {/* Shares its name with the room's photograph on the home page, so
+              following that link carries the photograph into this hero. */}
+          <ViewTransition name={`room-${service.slug}`}>
+            <div className="hero-media absolute inset-0">
+              <Photo image={service.image} sizes="(min-width: 1024px) 42vw, 100vw" priority />
+            </div>
+          </ViewTransition>
         </div>
       </section>
 

@@ -92,39 +92,39 @@ export const images = {
   /* Kitchen accessories: uniform 800x1000 (4:5) stainless-steel studio visuals. */
   accessoryBottles: {
     src: "/images/accessories/bottle-pullout.jpg",
-    alt: "Slim 304 stainless-steel bottle and spice pull-out rack drawn out of a matte charcoal base cabinet",
+    alt: "A slim bottle and spice pull-out drawn out of a charcoal base cabinet",
   },
   accessoryCarousel: {
     src: "/images/accessories/corner-carousel.jpg",
-    alt: "Two-tier brushed stainless-steel corner carousel swung out of a matte graphite kitchen cabinet holding steel pots",
+    alt: "A two-tier corner carousel swung out of a graphite cabinet, holding steel pots",
   },
   accessoryTandem: {
     src: "/images/accessories/tandem-box.jpg",
-    alt: "Deep brushed stainless-steel tandem drawer box pulled open in a dark charcoal steel cabinet, holding pressure cookers and pans",
+    alt: "A deep steel drawer pulled open, holding pressure cookers and pans",
   },
   accessoryIroning: {
     src: "/images/accessories/ironing-table.jpg",
-    alt: "Compact fold-out ironing board extending on stainless-steel telescopic runners from a matte ivory steel utility cabinet",
+    alt: "A fold-out ironing board drawn out of an ivory utility cabinet",
   },
   accessoryDrawer: {
     src: "/images/accessories/drawers.jpg",
-    alt: "Slim-sided matte ivory and brushed stainless-steel kitchen drawers open to reveal gallery rails",
+    alt: "Ivory drawer fronts pulled open to show steel drawer boxes",
   },
   accessoryLeMans: {
     src: "/images/accessories/lemans-corner.jpg",
-    alt: "Dual-tier brushed stainless-steel LeMans blind-corner trays swung out of a matte graphite cabinet holding steel bowls",
+    alt: "Two curved corner trays swung out of a graphite cabinet, holding steel bowls",
   },
   accessoryWicker: {
     src: "/images/accessories/wicker-baskets.jpg",
-    alt: "Three aerated pull-out pantry baskets on brushed stainless-steel runners inside a matte taupe steel cabinet frame",
+    alt: "Three pull-out pantry baskets in a taupe cabinet",
   },
   accessoryCutlery: {
     src: "/images/accessories/pvc-cutlery.jpg",
-    alt: "Open stainless-steel drawer with a dark anthracite divided tray holding steel spoons, forks and ladles",
+    alt: "An open drawer with a divided cutlery tray holding spoons, forks and ladles",
   },
   accessoryBin: {
     src: "/images/accessories/waste-bin.jpg",
-    alt: "Brushed 304 stainless-steel waste bin mounted inside a matte warm cream under-sink steel cabinet door with lift-lid arm",
+    alt: "A steel waste bin fixed inside a cream under-sink cabinet door",
   },
 
   /* Wardrobes */
@@ -201,7 +201,7 @@ export const images = {
   /* The studio */
   studioSamples: {
     src: "/images/studio/material-trio.jpg",
-    alt: "Curated architectural sample trio of brushed stainless steel, warm wood-grain finish plaque, and honed white marble in natural daylight",
+    alt: "Three material samples on a stone counter: brushed steel, walnut and white marble",
   },
   processSwatches: {
     src: unsplash("photo-1667400104764-a5fd01a919b0"),

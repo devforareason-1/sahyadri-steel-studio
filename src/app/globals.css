@@ -630,9 +630,37 @@ dialog::backdrop {
 }
 }
 
+/* Page changes (layout.tsx, Spaces.tsx): a short cross-fade, and a room's
+   photograph moving into its page's hero, on the site's own easing. */
+::view-transition-group(*) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 320ms;
+}
+
+/* The header is its own layer, held above the moving photograph. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  z-index: 10;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 
   *,

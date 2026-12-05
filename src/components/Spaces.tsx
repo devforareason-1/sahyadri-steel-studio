@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { ArrowRight } from "lucide-react";
 import { services } from "@/data/services";
 import Photo from "./Photo";
@@ -7,6 +8,8 @@ import Reveal from "./Reveal";
 // The rooms: kitchens first and large, then wardrobes, bathrooms and whole
 // homes in a smaller row. One image ratio throughout, so the plates read as
 // one set. When the kitchen lines are named, they take the large plate.
+// Each photograph is named for a view transition: following it, the picture
+// carries into the hero of its room's page.
 export default function Spaces() {
   const [lead, ...rest] = services;
 
@@ -22,7 +25,11 @@ export default function Spaces() {
           className="group mt-12 grid gap-x-12 gap-y-6 border-b border-line pb-10 lg:mt-16 lg:grid-cols-12 lg:items-end"
         >
           <Reveal variant="media" className="media media-zoom aspect-[3/2] lg:col-span-8">
-            <Photo image={lead.image} sizes="(max-width: 1024px) 94vw, 62vw" />
+            <ViewTransition name={`room-${lead.slug}`}>
+              <div className="absolute inset-0">
+                <Photo image={lead.image} sizes="(max-width: 1024px) 94vw, 62vw" />
+              </div>
+            </ViewTransition>
           </Reveal>
             <div className="lg:col-span-4">
               <span className="numeral text-steel-ink">{lead.number}</span>
@@ -42,7 +49,11 @@ export default function Spaces() {
             <li key={s.slug} className="flex">
               <Link href={`/services/${s.slug}`} className="group flex w-full flex-col">
                 <Reveal variant="media" className="media media-zoom aspect-[3/2]">
-                  <Photo image={s.image} sizes="(max-width: 640px) 94vw, 30vw" />
+                  <ViewTransition name={`room-${s.slug}`}>
+                    <div className="absolute inset-0">
+                      <Photo image={s.image} sizes="(max-width: 640px) 94vw, 30vw" />
+                    </div>
+                  </ViewTransition>
                 </Reveal>
                 <span className="numeral mt-5 text-steel-ink">{s.number}</span>
                 <h3 className="display h-sm mt-1.5 flex items-baseline justify-between gap-3 transition-colors duration-200 group-hover:text-champagne-ink">

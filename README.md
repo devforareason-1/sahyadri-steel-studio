@@ -92,6 +92,10 @@ the enquiry form (`EnquiryForm.tsx`).
   one tall photograph (`images.heroPortrait`), wiped open once (`.hero-wipe`).
   After the photo shoot it becomes a full-bleed photograph or film of a real
   Sahyadri kitchen; the words stay.
+- **Page transitions**: pages cross-fade (`<ViewTransition>` in
+  `layout.tsx`), and a room's photograph on the home page carries into its
+  page's hero (`room-<slug>` in `Spaces.tsx` and the solution page). The
+  header is held above them; reduced-motion visitors get none.
 - **Calls to action**: "Book a studio visit" (brass, the next step) and "Plan
   on WhatsApp"; the header's button is "Visit". Quotes are discussed in the
   conversation, not asked for up front.
