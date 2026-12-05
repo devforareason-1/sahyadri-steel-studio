@@ -30,8 +30,8 @@ export default function PrivacyPage() {
               information you provide—such as your name, phone number, email
               address (if shared), preferred studio (Shivamogga or Udupi),
               project category (such as stainless-steel kitchens, glass-and-steel
-              wardrobes, vanities, or full-home solutions), approximate budget
-              band, and project notes.
+              wardrobes, vanities, or full-home solutions), your preferred day
+              to visit, and any notes you add.
             </p>
             <p className="mt-3">
               Reference photos or site details are not uploaded directly through

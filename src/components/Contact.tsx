@@ -102,7 +102,9 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                 we can prepare a quote before you visit.
               </p>
 
-              {/* The two studios, in brief. */}
+              {/* The two studios, in brief. Their names are h3s, so the
+                  list gets a heading of its own for the page's outline. */}
+              <h2 className="sr-only">Our studios</h2>
               <ContactStudioList standalone />
             </Reveal>
           </div>
