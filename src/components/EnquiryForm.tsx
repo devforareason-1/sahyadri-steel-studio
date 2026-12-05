@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   ArrowRight,
   Check,
@@ -26,14 +26,34 @@ export const projectTypes = [
   "Not sure yet",
 ];
 
-const budgets = [
-  "Under ₹2 lakh",
-  "₹2 – 5 lakh",
-  "₹5 – 10 lakh",
-  "₹10 – 20 lakh",
-  "Above ₹20 lakh",
-  "Prefer to discuss",
-];
+// A first visit is booked by day, not by hour: the studios are open Monday
+// to Saturday (data/site.ts), and the team confirms a time by phone. The next
+// two weeks of open days are worked out in the visitor's browser, so a
+// statically built page never offers a day that has passed.
+const ANY_DAY = "Any open day";
+const OPEN_DAYS_AHEAD = 12;
+const NO_DAYS: string[] = [];
+let openDaysKey = "";
+let openDaysCache: string[] = NO_DAYS;
+function upcomingOpenDays() {
+  const today = new Date();
+  const key = today.toDateString();
+  if (key !== openDaysKey) {
+    const days: string[] = [];
+    const d = new Date(today);
+    while (days.length < OPEN_DAYS_AHEAD) {
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() === 0) continue; // closed on Sundays
+      days.push(
+        d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })
+      );
+    }
+    openDaysKey = key;
+    openDaysCache = days;
+  }
+  return openDaysCache;
+}
+const noSubscribe = () => () => {};
 
 const NOT_SURE = "Not sure yet";
 const SEPARATOR = ", ";
@@ -48,8 +68,7 @@ type Values = {
   email: string;
   studio: string;
   project: string;
-  dimensions: string;
-  budget: string;
+  preferredDay: string;
   notes: string;
 };
 type Field = keyof Values | "files";
@@ -62,8 +81,7 @@ const empty: Values = {
   email: "",
   studio: "",
   project: "",
-  dimensions: "",
-  budget: "",
+  preferredDay: "",
   notes: "",
 };
 
@@ -76,6 +94,7 @@ function validate(v: Values, files: File[]): Errors {
     e.email = "Enter a valid email address, or leave this field blank.";
   if (!v.studio) e.studio = "Choose the studio nearest to you.";
   if (!v.project) e.project = "Select at least one type of project.";
+  if (!v.preferredDay) e.preferredDay = "Choose a day to visit, or any open day.";
   if (files.length > MAX_FILES) e.files = `Please attach up to ${MAX_FILES} images.`;
   else if (files.some((f) => !f.type.startsWith("image/")))
     e.files = "Reference files must be images (JPG, PNG, HEIC or WebP).";
@@ -90,13 +109,12 @@ function summary(v: Values, finishText?: string) {
     `Phone: ${v.phone.trim()}`,
     v.email.trim() && `Email: ${v.email.trim()}`,
     `Preferred studio: ${v.studio}`,
-    `Project type: ${v.project}`,
-    v.dimensions.trim() && `Dimensions / requirements: ${v.dimensions.trim()}`,
+    `Planning: ${v.project}`,
+    v.preferredDay && `Preferred visit day: ${v.preferredDay}`,
     finishText && `Selected finishes:\n${finishText}`,
-    v.budget && `Budget range: ${v.budget}`,
     v.notes.trim() && `Notes: ${v.notes.trim()}`,
   ].filter(Boolean);
-  return `Hello Sahyadri Steel Studio, I would like to enquire about a customised interior project.\n\n${details.join("\n")}`;
+  return `Hello Sahyadri Steel Studio, I would like to book a studio visit.\n\n${details.join("\n")}`;
 }
 
 const label = "block text-[13px] font-medium text-graphite";
@@ -130,14 +148,27 @@ export default function EnquiryForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
 
+  // A link from elsewhere on the site can choose the project or studio
+  // (/contact?project=Stainless-steel%20kitchen&studio=Udupi). It is read
+  // during render as a default, so nothing is copied into state.
+  const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => "");
+  const params = new URLSearchParams(search);
+  const linkedProject = projectTypes.find((p) => p === params.get("project")) ?? "";
+  const linkedStudio = locations.find((l) => l.city === params.get("studio"))?.city ?? "";
+
   const finishText = hasCustomized ? formatFinishBlock(pick) : "";
+  const chosenProject = projectEdited ? values.project : values.project || linkedProject;
   const effectiveProject =
     projectEdited || !hasCustomized
-      ? values.project
-      : values.project && values.project !== NOT_SURE
-        ? values.project
+      ? chosenProject
+      : chosenProject && chosenProject !== NOT_SURE
+        ? chosenProject
         : "Stainless-steel kitchen";
-  const effectiveValues: Values = { ...values, project: effectiveProject };
+  const effectiveValues: Values = {
+    ...values,
+    studio: values.studio || linkedStudio,
+    project: effectiveProject,
+  };
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -161,6 +192,10 @@ export default function EnquiryForm() {
   useEffect(() => {
     if (status === "sent" || status === "handoff") statusRef.current?.focus();
   }, [status]);
+
+  const openDays = useSyncExternalStore(noSubscribe, upcomingOpenDays, () => NO_DAYS);
+
+
 
   const set = (field: keyof Values, value: string) => {
     const next = { ...effectiveValues, [field]: value };
@@ -215,6 +250,7 @@ export default function EnquiryForm() {
       email: true,
       studio: true,
       project: true,
+      preferredDay: true,
       files: true,
     });
 
@@ -247,11 +283,10 @@ export default function EnquiryForm() {
       name: values.name.trim(),
       phone: normalisePhone(values.phone),
       email: values.email.trim(),
-      city: values.studio,
-      studio: values.studio,
+      city: effectiveValues.studio,
+      studio: effectiveValues.studio,
       project: effectiveProject,
-      dimensions: values.dimensions.trim(),
-      budget: values.budget,
+      preferredDay: values.preferredDay,
       finishes: finishText,
       notes: values.notes.trim(),
       message: combinedNotes.slice(0, 1200),
@@ -336,9 +371,9 @@ export default function EnquiryForm() {
         <p className="mt-4 max-w-[460px] text-[15px] leading-7 text-muted">
           {status === "sent"
             ? deliveredVia.includes("email")
-              ? "Your quote request has been delivered to our studio inbox. Our team will get back to you within one working day."
-              : "Your enquiry has been logged with our studio team. We will get in touch on the number you shared within one working day."
-            : "Your enquiry details and selected finishes are ready to send directly via WhatsApp."}
+              ? "Your request has reached the studio. We will call on the number you shared within one working day to confirm a time."
+              : "Your request is with the studio team. We will call on the number you shared within one working day to confirm a time."
+            : "Your details are ready to send to the studio on WhatsApp, so we can confirm a time."}
         </p>
         {status === "sent" && (
           <p className="mt-3 max-w-[460px] text-[15px] leading-7 text-muted">
@@ -352,9 +387,15 @@ export default function EnquiryForm() {
             <dd className="font-medium text-graphite">{effectiveValues.studio}</dd>
           </div>
           <div className="flex justify-between gap-4 py-1">
-            <dt className="text-muted">Project</dt>
+            <dt className="text-muted">Planning</dt>
             <dd className="text-right font-medium text-graphite">{effectiveValues.project}</dd>
           </div>
+          {effectiveValues.preferredDay && (
+            <div className="flex justify-between gap-4 py-1">
+              <dt className="text-muted">Visit</dt>
+              <dd className="text-right font-medium text-graphite">{effectiveValues.preferredDay}</dd>
+            </div>
+          )}
           {effectiveValues.email.trim() && (
             <div className="flex justify-between gap-4 py-1">
               <dt className="text-muted">Email</dt>
@@ -385,7 +426,7 @@ export default function EnquiryForm() {
             {status === "sent" ? "Continue on WhatsApp" : "Send on WhatsApp"}
           </a>
           <button type="button" onClick={reset} className="link-line">
-            Send another enquiry
+            Book another visit
           </button>
         </div>
       </div>
@@ -482,7 +523,7 @@ export default function EnquiryForm() {
             <FieldError id="err-email" message={errorFor("email")} />
           ) : (
             <p id="hint-email" className="mt-2 text-[13px] text-muted">
-              For written quotations and elevation drawings
+              If you would like drawings or notes sent by email
             </p>
           )}
         </div>
@@ -501,7 +542,7 @@ export default function EnquiryForm() {
                   type="radio"
                   name="studio"
                   value={loc.city}
-                  checked={values.studio === loc.city}
+                  checked={effectiveValues.studio === loc.city}
                   onChange={() => set("studio", loc.city)}
                   onBlur={() => blur("studio")}
                   data-field={i === 0 ? "studio" : undefined}
@@ -522,7 +563,7 @@ export default function EnquiryForm() {
           aria-describedby={errorFor("project") ? "err-project" : undefined}
         >
           <legend className={label}>
-            Project type <span aria-hidden="true">*</span>{" "}
+            What are you planning? <span aria-hidden="true">*</span>{" "}
             <span className="normal-case tracking-normal">(choose all that apply)</span>
           </legend>
           <div className="mt-2.5 flex flex-wrap gap-2">
@@ -587,45 +628,60 @@ export default function EnquiryForm() {
         )}
 
         <div className="sm:col-span-2">
-          <label htmlFor="f-dimensions" className={label}>
-            Approximate dimensions or requirements
-          </label>
-          <textarea
-            id="f-dimensions"
-            rows={2}
-            maxLength={600}
-            placeholder="e.g. L-shaped kitchen, roughly 10 ft × 8 ft, with plate baskets and a tall pantry pull-out"
-            value={values.dimensions}
-            onChange={(e) => set("dimensions", e.target.value)}
-            className={`${input} resize-y`}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="f-budget" className={label}>
-            Budget range <span className="normal-case tracking-normal">(optional)</span>
+          <label htmlFor="f-day" className={label}>
+            Preferred day to visit <span aria-hidden="true">*</span>
           </label>
           <div className="relative">
             <select
-              id="f-budget"
-              value={values.budget}
-              onChange={(e) => set("budget", e.target.value)}
+              id="f-day"
+              data-field="preferredDay"
+              required
+              value={values.preferredDay}
+              onChange={(e) => set("preferredDay", e.target.value)}
+              onBlur={() => blur("preferredDay")}
               className={`${input} appearance-none pr-8`}
+              {...a11y("preferredDay")}
+              aria-describedby={errorFor("preferredDay") ? "err-preferredDay" : "hint-day"}
             >
-              <option value="">Select a range</option>
-              {budgets.map((b) => (
-                <option key={b}>{b}</option>
+              <option value="">Choose a day</option>
+              <option>{ANY_DAY}</option>
+              {openDays.map((d) => (
+                <option key={d}>{d}</option>
               ))}
             </select>
             <ChevronDown
               size={16}
+              aria-hidden="true"
               className="pointer-events-none absolute right-0 top-[calc(50%+4px)] -translate-y-1/2 text-muted"
             />
           </div>
+          {errorFor("preferredDay") ? (
+            <FieldError id="err-preferredDay" message={errorFor("preferredDay")} />
+          ) : (
+            <p id="hint-day" className="mt-2 text-[13px] text-muted">
+              Open Monday to Saturday. We will call to confirm a time.
+            </p>
+          )}
         </div>
 
-        <div>
-          <span className={label}>Reference images</span>
+        <div className="sm:col-span-2">
+          <label htmlFor="f-notes" className={label}>
+            Anything we should know?{" "}
+            <span className="normal-case font-normal text-muted">(optional)</span>
+          </label>
+          <textarea
+            id="f-notes"
+            rows={3}
+            maxLength={800}
+            placeholder="The room, a rough size, when you hope to start"
+            value={values.notes}
+            onChange={(e) => set("notes", e.target.value)}
+            className={`${input} resize-y`}
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <span className={label}>Photos or plans</span>
           {site.formAcceptsFiles ? (
             <>
               <label
@@ -692,20 +748,6 @@ export default function EnquiryForm() {
           )}
         </div>
 
-        <div className="sm:col-span-2">
-          <label htmlFor="f-notes" className={label}>
-            Additional notes
-          </label>
-          <textarea
-            id="f-notes"
-            rows={3}
-            maxLength={800}
-            placeholder="Timeline, style preferences, anything else we should know"
-            value={values.notes}
-            onChange={(e) => set("notes", e.target.value)}
-            className={`${input} resize-y`}
-          />
-        </div>
       </div>
 
       <div className="mt-8 flex flex-col gap-5 sm:flex-row-reverse sm:items-center sm:justify-between">
@@ -723,7 +765,7 @@ export default function EnquiryForm() {
         >
           {status === "sending" ? (
             <>
-              Sending request
+              Sending
               <span
                 aria-hidden="true"
                 className="-my-[15px] -mr-[27px] ml-2.5 flex w-[52px] items-center justify-center self-stretch bg-[var(--action-ink)] text-[var(--action)]"
@@ -733,8 +775,8 @@ export default function EnquiryForm() {
             </>
           ) : (
             <>
-              Request a Quote
-              <ArrowRight size={16} strokeWidth={1.6} />
+              Book a studio visit
+              <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
             </>
           )}
         </button>

@@ -11,9 +11,9 @@ import EnquiryForm from "./EnquiryForm";
 import Reveal from "./Reveal";
 
 const steps = [
-  "You share a few details about your space.",
-  "We call or message to understand what you need.",
-  "We plan a consultation and prepare a clear quotation.",
+  "You choose a studio and a day.",
+  "We call to confirm a time that suits you.",
+  "At the studio we walk through your room, the steel and the finishes, and then prepare a clear quotation.",
 ];
 
 // The home page ends with an invitation to visit: the two studios and two
@@ -62,16 +62,13 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
     <>
       <section
         id="contact"
-        data-tone="sand"
         aria-labelledby="contact-title"
-        className={`section border-t border-line bg-travertine ${
-          standalone ? "pt-[calc(var(--header-height)+var(--space-passage))]" : ""
-        }`}
+        className="section pt-[calc(var(--header-height)+var(--space-passage))]"
       >
         <div className="shell">
           <Reveal>
             <Heading id="contact-title" className="display h-peak">
-              Let&rsquo;s design <em>your space.</em>
+              Book a <em>studio visit.</em>
             </Heading>
           </Reveal>
 
@@ -82,9 +79,8 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
 
             <Reveal delay={120} className="lg:col-span-4 lg:col-start-9">
               <p className="lede">
-                Tell us a little about your project and we will get back to you to
-                discuss the next steps. Prefer to chat? WhatsApp is often the
-                quickest way to reach us.
+                Tell us what you are planning and a day that suits you. Prefer to
+                talk first? WhatsApp is often the quickest way to reach us.
               </p>
               {site.replyPromise && (
                 <p className="note mt-3 font-medium text-graphite">{site.replyPromise}</p>
@@ -101,8 +97,13 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                 ))}
               </ol>
 
+              <p className="note mt-8">
+                Already have drawings or a site plan? Send them on WhatsApp and
+                we can prepare a quote before you visit.
+              </p>
+
               {/* The two studios, in brief. */}
-              <ContactStudioList standalone={standalone} />
+              <ContactStudioList standalone />
             </Reveal>
           </div>
         </div>

@@ -387,8 +387,7 @@ export default function Materials({
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-5">
                 <Link
-                  href={quoteHref}
-                  data-enquiry-project="Stainless-steel kitchen"
+                  href={`${quoteHref}?project=${encodeURIComponent("Stainless-steel kitchen")}`}
                   className="btn btn-primary self-start"
                 >
                   Book a studio visit
