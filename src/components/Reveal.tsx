@@ -44,7 +44,7 @@ export default function Reveal({
       variants={variants[variant]}
       initial="hidden"
       whileInView="shown"
-      viewport={{ once: true, margin: "0px 0px -40px 0px", amount: 0.08 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{
         duration: variant === "media" ? 1.3 : 0.9,
         ease: variant === "media" ? [0.65, 0, 0.2, 1] : ease,

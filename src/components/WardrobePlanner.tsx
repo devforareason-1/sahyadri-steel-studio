@@ -199,18 +199,18 @@ export default function WardrobePlanner() {
     <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
       <div className="sticky top-(--header-height) z-10 -mx-(--gutter) border-b border-line bg-ivory-deep px-(--gutter) py-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
         <div className="flex items-center justify-between gap-4">
-          <p className="caption uppercase tracking-[0.2em]">
+          <p className="caption uppercase tracking-[0.2em] text-steel-ink">
             Elevation · Illustrative
           </p>
-          <div role="group" aria-label="Wardrobe view" className="flex border border-line-strong">
+          <div role="group" aria-label="Wardrobe view" className="flex border border-steel-line-strong bg-steel-tint/60">
             {(["front", "interior"] as const).map((v) => (
               <button
                 key={v}
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => setView(v)}
-                className={`min-h-10 px-4 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors ${
-                  view === v ? "bg-graphite text-ivory" : "hover:bg-ivory-deep"
+                className={`min-h-11 px-4 text-[13px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 ${
+                  view === v ? "bg-graphite text-ivory" : "hover:bg-steel-surface"
                 }`}
               >
                 {v === "front" ? "Front view" : "Interior"}
@@ -219,7 +219,7 @@ export default function WardrobePlanner() {
           </div>
         </div>
 
-        <div className="grain mt-3 border border-line bg-ivory p-2 sm:p-8 lg:mt-5">
+        <div className="grain mt-3 border border-steel-line bg-steel-tint p-2.5 sm:p-7 lg:mt-5">
           <svg
             viewBox="0 0 640 560"
             role="img"
@@ -292,7 +292,7 @@ export default function WardrobePlanner() {
                   <span className="flex-1">
                     <span
                       className={`block font-serif text-[1.45rem] leading-tight transition-colors ${
-                        on ? "text-graphite" : "text-graphite/55"
+                        on ? "text-graphite" : "text-graphite/75"
                       }`}
                     >
                       {z.title}

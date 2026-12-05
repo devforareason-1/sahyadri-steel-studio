@@ -1,9 +1,11 @@
-import { Mail, Phone } from "lucide-react";
-import { locations, site, telLink, whatsappLink, whatsappUrl } from "@/data/site";
+import { site } from "@/data/site";
+import {
+  ContactDirectLinks,
+  ContactStudioList,
+  StudioLocationsMap,
+} from "./ContactChannels";
 import EnquiryForm from "./EnquiryForm";
-import Folio from "./Folio";
 import Reveal from "./Reveal";
-import WhatsAppIcon from "./WhatsAppIcon";
 
 const steps = [
   "You share a few details about your space.",
@@ -11,114 +13,61 @@ const steps = [
   "We plan a consultation and prepare a clear quotation.",
 ];
 
-export default function Contact() {
+// Where the whole page has been heading: the largest line after the film, and
+// the form straight under it, with the other ways in beside it.
+export default function Contact({ standalone = false }: { standalone?: boolean }) {
+  const Heading = standalone ? "h1" : "h2";
   return (
-    <section
-      id="contact"
-      data-tone="sand"
-      aria-labelledby="contact-title"
-      className="section bg-travertine"
-    >
-      <div className="shell">
-        <Reveal>
-          <Folio label="Enquiries & quotations" aside="Shivamogga · Udupi" />
-        </Reveal>
-      </div>
-      <div className="shell mt-10 grid gap-10 lg:mt-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
-        <Reveal className="lg:sticky lg:top-[calc(var(--header-height)+40px)] lg:self-start">
-          <div>
-            <h2 id="contact-title" className="display h-lg">
+    <>
+      <section
+        id="contact"
+        data-tone="sand"
+        aria-labelledby="contact-title"
+        className={`section border-t border-line bg-travertine ${
+          standalone ? "pt-[calc(var(--header-height)+var(--space-passage))]" : ""
+        }`}
+      >
+        <div className="shell">
+          <Reveal>
+            <Heading id="contact-title" className="display h-peak">
               Let&rsquo;s design <em>your space.</em>
-            </h2>
-            <p className="lede mt-6 max-w-[420px]">
-              Tell us a little about your project and we will get back to you
-              to discuss the next steps. Prefer to chat? WhatsApp is often the
-              quickest way to reach us.
-            </p>
+            </Heading>
+          </Reveal>
 
-            <div className="mt-9 flex flex-wrap gap-3">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp"
-              >
-                <WhatsAppIcon size={17} />
-                {site.whatsappDisplay}
-              </a>
-              {site.phone && (
-                <a href={telLink(site.phone)} className="btn btn-outline">
-                  <Phone size={15} />
-                  Call
-                </a>
+          <div className="mt-12 grid gap-14 lg:mt-20 lg:grid-cols-12 lg:gap-0">
+            <Reveal className="lg:col-span-7">
+              <EnquiryForm />
+            </Reveal>
+
+            <Reveal delay={120} className="lg:col-span-4 lg:col-start-9">
+              <p className="lede">
+                Tell us a little about your project and we will get back to you to
+                discuss the next steps. Prefer to chat? WhatsApp is often the
+                quickest way to reach us.
+              </p>
+              {site.replyPromise && (
+                <p className="note mt-3 font-medium text-graphite">{site.replyPromise}</p>
               )}
-              {site.email && (
-                <a href={`mailto:${site.email}`} className="btn btn-outline">
-                  <Mail size={15} />
-                  Email
-                </a>
-              )}
-            </div>
 
-            <ol className="mt-14 border-t border-line-strong">
-              {steps.map((s, i) => (
-                <li
-                  key={s}
-                  className="flex gap-5 border-b border-line py-4 text-[15px] leading-6"
-                >
-                  <span className="numeral w-6 shrink-0 text-lg">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {s}
-                </li>
-              ))}
-            </ol>
+              <ContactDirectLinks />
 
-            {/* The two studios, in brief. */}
-            <div id="studios" className="mt-14 grid gap-10 sm:grid-cols-2 sm:gap-8">
-              {locations.map((loc) => (
-                <div key={loc.slug}>
-                  <p className="caption uppercase tracking-[0.2em]">{loc.coordinates}</p>
-                  <h3 className="display mt-3 text-[2.4rem]">{loc.city}</h3>
-                  <p className="mt-3 text-[14px] leading-6 text-muted">
-                    {loc.address || "Address to be announced"}
-                    {loc.hours && (
-                      <>
-                        <br />
-                        {loc.hours}
-                      </>
-                    )}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-                    <a
-                      href={whatsappLink(
-                        `Hello Sahyadri Steel Studio, I would like to enquire about a project with your ${loc.city} studio.`,
-                        loc.whatsapp || undefined
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="link-line"
-                    >
-                      <WhatsAppIcon size={14} />
-                      WhatsApp
-                    </a>
-                    {loc.phone && (
-                      <a href={telLink(loc.phone)} className="link-line">
-                        <Phone size={14} />
-                        Call
-                      </a>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+              <ol className="mt-12 space-y-3">
+                {steps.map((s, i) => (
+                  <li key={s} className="grid grid-cols-[2.5rem_1fr] text-[15px] leading-6">
+                    <span className="numeral pt-px">{String(i + 1).padStart(2, "0")}</span>
+                    {s}
+                  </li>
+                ))}
+              </ol>
+
+              {/* The two studios, in brief. */}
+              <ContactStudioList standalone={standalone} />
+            </Reveal>
           </div>
-        </Reveal>
+        </div>
+      </section>
 
-        <Reveal delay={120}>
-          <EnquiryForm />
-        </Reveal>
-      </div>
-    </section>
+      {standalone && <StudioLocationsMap />}
+    </>
   );
 }

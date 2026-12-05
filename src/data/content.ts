@@ -1,24 +1,12 @@
+import { images, type Img } from "./images";
+
 /* ── Materials and finishes ─────────────────────────────────────────── */
 
-const svg = (markup: string) =>
-  `url("data:image/svg+xml,${encodeURIComponent(markup)}")`;
-
-// Fine grain that gives a flat colour the tactile surface of a matt finish.
-export const matteGrain = svg(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`
-);
-
-// The finish library follows the way steel-interiors studios present their
-// range: solid colours, wood-look finishes and stone & metal effects, all
-// applied over a stainless-steel cabinet. "Wood-look" is a printed finish on
-// steel, so the promise of no wood anywhere still holds.
+// Finish library covering RAL solid colours and stone, concrete, stainless-steel,
+// and glass options over stainless-steel structures.
 //
-// Solid colours are standard RAL colours, the references powder-coaters and
-// lacquer suppliers order by. RAL publishes no official screen values, so
-// the hex values here are common sRGB approximations; the physical sample
-// is always the reference. Textures are close-up photographs of the real
-// material (royalty-free, Unsplash License), cropped square by Unsplash's
-// image service, which also applies the tone and zoom settings given.
+// Solid colours use standard RAL codes with approximate sRGB hex values; physical
+// samples are always the reference. Texture swatches use Unsplash photography.
 
 export type FinishKind = "colour" | "texture" | "glass";
 
@@ -26,22 +14,21 @@ export type Finish = {
   id: string;
   name: string;
   family: string;
-  code?: string; // the reference to order it by, e.g. a RAL colour
+  code?: string; // reference code such as a RAL colour
   kind: FinishKind;
-  base: string; // flat colour: the swatch while a photo loads, and the colour itself
-  image?: string; // photograph of the material, for textures
+  base: string; // fallback colour or swatch background
+  image?: string; // texture photograph URL when applicable
 };
 
 export type Hardware = {
   id: string;
   name: string;
-  bar: string; // CSS background of a bar handle, lit from above
+  bar: string; // CSS background representing the handle finish
 };
 
 const photo = (id: string, adjust = "") =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&h=900&q=70${adjust}`;
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&h=600&q=65${adjust}`;
 
-// The CSS background that shows a finish: its photograph, or its colour.
 export function finishBackground(f: Finish) {
   return f.image ? `url("${f.image}") center / cover, ${f.base}` : f.base;
 }
@@ -76,21 +63,6 @@ export const colourFinishes: Finish[] = [
   colour("ral-5011", "Steel blue", "RAL 5011", "#232c3f"),
 ];
 
-const wood = (id: string, name: string, photoId: string, base: string, adjust = ""): Finish => ({
-  id,
-  name,
-  family: "Wood-look on steel",
-  kind: "texture",
-  base,
-  image: photo(photoId, adjust),
-});
-
-export const woodFinishes: Finish[] = [
-  wood("ash-oak", "Ash grey oak", "1611600700192-d87eaeed4f81", "#8f7f6c"),
-  wood("natural-teak", "Natural teak", "1644931551533-02906718127f", "#8c7356"),
-  wood("smoked-walnut", "Smoked walnut", "1576092762791-dd9e2220abd1", "#4a3226"),
-  wood("wenge", "Wenge", "1546484396-fb3fc6f95f98", "#2b211d"),
-];
 
 const effect = (
   id: string,
@@ -107,7 +79,6 @@ const brushedSteel = effect(
   "Stainless steel",
   "1667892702884-faa077e80d7b",
   "#a9adb0",
-  // Zoomed into the evenly lit corner, clear of the dark reflection band.
   "&sat=-100&crop=focalpoint&fp-x=0.25&fp-y=0.2&fp-z=2.5"
 );
 
@@ -121,13 +92,10 @@ export const effectFinishes: Finish[] = [
     "Stone effect",
     "1780253460324-9d49f88c74fc",
     "#d9c8ad",
-    // Zoomed into a single tile, clear of the grout lines.
     "&crop=focalpoint&fp-x=0.36&fp-y=0.36&fp-z=6"
   ),
   effect("concrete", "Grey concrete", "Concrete effect", "1521459467264-802e2ef3141f", "#9a9a98"),
   effect("ivory-concrete", "Ivory concrete", "Concrete effect", "1617713965103-9fda56c89fad", "#dcdad6"),
-  effect("corten", "Corten rust", "Metal effect", "1614535683569-129faaa108f7", "#8f4a2c"),
-  effect("copper-patina", "Copper patina", "Metal effect", "1781021541218-3968570b173f", "#1f5e5c"),
   {
     id: "fluted-glass",
     name: "Fluted glass",
@@ -145,7 +113,7 @@ export const effectFinishes: Finish[] = [
   },
 ];
 
-// Worktop and backsplash surfaces: the stone, concrete and steel effects.
+// Worktop and backsplash options using stone, concrete, and stainless steel finishes.
 export const worktopFinishes: Finish[] = effectFinishes.filter((f) =>
   ["statuario", "nero-marquina", "travertine", "concrete", "ivory-concrete", "brushed-steel"].includes(f.id)
 );
@@ -164,86 +132,103 @@ export const hardwareFinishes: Hardware[] = [
   {
     id: "hw-black",
     name: "Matte black",
-    bar: "linear-gradient(90deg, #111, #3a3a3a 45%, #222 60%, #111)",
+    bar: "linear-gradient(90deg, #161616, #5a5a5a 45%, #2c2c2c 60%, #161616)",
   },
 ];
 
-// The size of each full range, as you would quote it to a client, e.g.
-// "200+". Leave "" until confirmed with your suppliers; the library then
-// says only how many are shown here and that the rest are in the studio.
+// Full range counts per category; keep "" until confirmed with suppliers.
 export const finishRange = {
   colours: "",
-  wood: "",
   effects: "",
 };
 
-export const findFinish = (id: string) =>
-  [...colourFinishes, ...woodFinishes, ...effectFinishes].find((f) => f.id === id)!;
+export const findFinish = (id: string): Finish | undefined =>
+  [...colourFinishes, ...effectFinishes].find((f) => f.id === id);
+
+/* ── Kitchen accessories ────────────────────────────────────────────── */
+
+// Kitchen accessory range displayed on the kitchens page.
+export const accessories: { name: string; text: string; image: Img }[] = [
+  { name: "Bottle pull-out", text: "A slim pull-out that keeps oils, spices and bottles within reach.", image: images.accessoryBottles },
+  { name: "Corner carousel", text: "Shelves that swing out, so a corner cabinet gives up what it holds.", image: images.accessoryCarousel },
+  { name: "Tandem box", text: "A deep drawer box that opens fully, for vessels and heavy pans.", image: images.accessoryTandem },
+  { name: "Ironing table", text: "A board that folds out of a drawer and tucks away when it is done.", image: images.accessoryIroning },
+  { name: "Drawer", text: "Slim-sided drawers for everyday storage, sized to what you keep.", image: images.accessoryDrawer },
+  { name: "LeMans corner", text: "Curved trays that glide out of a blind corner, one after the other.", image: images.accessoryLeMans },
+  { name: "Wicker baskets", text: "Airy pull-out baskets for onions, potatoes and fruit.", image: images.accessoryWicker },
+  { name: "PVC cutlery", text: "A divided tray that gives every spoon and ladle its own place.", image: images.accessoryCutlery },
+  { name: "Waste bin", text: "A steel bin that stays out of sight inside a cabinet.", image: images.accessoryBin },
+];
+
+/* ── Studio in numbers ──────────────────────────────────────────────── */
+
+export type Metric = {
+  value: string;
+  label: string;
+};
+
+// Empty array hides the metrics section until verified studio numbers are confirmed.
+export const metrics: Metric[] = [];
+
+/* ── Buyer trust assurances ──────────────────────────────────────────── */
+
+export type TrustAssurance = {
+  number: string;
+  title: string;
+  detail: string;
+};
+
+export const trustAssurances: TrustAssurance[] = [
+  {
+    number: "01",
+    title: "304-grade stainless steel & monsoon resistance",
+    detail:
+      "Every structural carcass, shelf, and wet-zone box is fabricated in corrosion-resistant 304-grade stainless steel—protecting against Udupi coastal salt air, Malnad monsoon humidity, sink leaks, and termites.",
+  },
+  {
+    number: "02",
+    title: "Warranty & local after-sales support",
+    detail:
+      "Branded soft-close runners, hinges, and sliding channels from Hettich, Häfele, and Aristo carry manufacturer warranties backed by direct alignment and servicing from our Shivamogga and Udupi teams.",
+  },
+  {
+    number: "03",
+    title: "Physical sample & hardware sign-off",
+    detail:
+      "Before fabrication starts, test actual steel door weight, soft-close tension, glass tints, and true RAL paint plaques in our Shivamogga studio or during an Udupi consultation.",
+  },
+];
 
 /* ── Testimonials ───────────────────────────────────────────────────── */
 
 export type Testimonial = {
   quote: string;
   name: string;
-  context: string; // e.g. "Modular kitchen, Udupi"
-  // Client photo, e.g. "/images/clients/anita.jpg", shared with permission.
-  // Until set, a neutral person placeholder is shown.
+  context: string;
   photo?: string;
-  // True for a stand-in written to show the layout, not a client's words.
-  // The page labels these as samples; replace each with a genuine review
-  // (with the client's permission) and drop the flag.
   sample?: boolean;
 };
 
-// While this list is empty the section is hidden.
-export const testimonials: Testimonial[] = [
-  {
-    quote:
-      "Every vessel finally has its place. Two monsoons on, the drawers still glide and nothing has swollen or rusted.",
-    name: "Homeowner",
-    context: "Steel kitchen, Shivamogga",
-    sample: true,
-  },
-  {
-    quote:
-      "The glass wardrobe makes our bedroom feel twice the size, and the lights inside are the detail everyone asks about.",
-    name: "Homeowner",
-    context: "Glass & steel wardrobe, Udupi",
-    sample: true,
-  },
-  {
-    quote:
-      "Our old vanity peeled within a year. This one still looks new, and cleaning it takes a minute.",
-    name: "Homeowner",
-    context: "Vanity unit, Shivamogga",
-    sample: true,
-  },
-];
+// Hidden on the homepage until verified homeowner reviews are provided.
+export const testimonials: Testimonial[] = [];
 
 /* ── Partner brands ─────────────────────────────────────────────────── */
 
 export type Partner = {
-  name: string; // as the brand writes it
-  offer: string; // what the studio uses them for, in a few words
-  // Official logo file supplied by the brand or its dealer portal, e.g.
-  // "/images/partners/hettich.svg". Until set, the name is typeset instead.
+  name: string;
+  offer: string;
   logo?: string;
-  // Logos differ in shape; this evens out their visual weight (1 = default).
+  logoSize?: [number, number];
   logoScale?: number;
-  // True for a logo drawn for dark backgrounds (white lettering); the strip
-  // then shows it as a dark silhouette so it reads on the light page.
   logoOnDark?: boolean;
 };
 
-// Brands whose fittings and systems the studio works with. Only list a brand
-// once the partnership and permission to show its name are confirmed.
+// Partner brands listed for fittings, hardware, and interior systems.
 export const partners: Partner[] = [
-  // Hettich and Häfele: public-domain SVGs from Wikimedia Commons.
-  // CenturyPly: the logo from centuryply.com. Aristo: supplied by the studio
-  // (the white, dark-background version). Carysil: the logo from carysil.com.
-  { name: "Hettich", offer: "Drawer systems & hinges", logo: "/images/partners/hettich.svg", logoScale: 1.35 },
-  { name: "Häfele", offer: "Kitchen & wardrobe fittings", logo: "/images/partners/hafele.svg", logoScale: 0.6 },
-  { name: "CenturyPly", offer: "Boards & panels", logo: "/images/partners/centuryply.png", logoScale: 1.2 },
-  { name: "Aristo", offer: "Sliding wardrobe systems", logo: "/images/partners/aristo.png", logoScale: 0.75, logoOnDark: true },
-  { name: "Carysil", offer: "Sinks & kitchen appliances", logo: "/images/partners/carysil.svg", logoScale: 0.45 },
+  { name: "Hettich", offer: "Drawer systems & hinges", logo: "/images/partners/hettich.svg", logoSize: [411, 257], logoScale: 1.35 },
+  { name: "Häfele", offer: "Kitchen & wardrobe fittings", logo: "/images/partners/hafele.svg", logoSize: [893, 153], logoScale: 0.6 },
+  { name: "CenturyPly", offer: "Boards & panels", logo: "/images/partners/centuryply.png", logoSize: [404, 180], logoScale: 1.2 },
+  { name: "Aristo", offer: "Sliding wardrobe systems", logo: "/images/partners/aristo.png", logoSize: [3246, 881], logoScale: 0.75, logoOnDark: true },
+  { name: "Carysil", offer: "Sinks & kitchen appliances", logo: "/images/partners/carysil.svg", logoSize: [278, 26], logoScale: 0.45 },
+  { name: "Cromatica", offer: "Stainless-steel kitchens & wardrobes", logo: "/images/partners/cromatica.png", logoSize: [1416, 230], logoScale: 0.75 },
 ];

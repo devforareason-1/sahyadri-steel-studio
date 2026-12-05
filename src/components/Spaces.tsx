@@ -1,62 +1,64 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { services } from "@/data/services";
-import Folio from "./Folio";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
+import SectionHeading from "./SectionHeading";
 
-// The rooms the studio designs, as four large plates. Each opens its own
-// page with the detail, planner and enquiry.
+// Four core studio spaces laid out in an aligned 2-column grid with matching
+// 4:3 plates so row edges, titles, and action links stay level across viewports.
 export default function Spaces() {
   return (
     <section
       id="spaces"
+      data-tone="light"
       aria-labelledby="spaces-title"
-      className="section bg-ivory-deep"
+      className="section scroll-mt-24 bg-ivory pt-(--space-passage)!"
     >
       <div className="shell">
-        <Reveal>
-          <Folio label="Spaces" aside="Kitchens · Wardrobes · Vanities · Full homes" />
-        </Reveal>
+        <SectionHeading
+          id="spaces-title"
+          title={
+            <>
+              Four rooms, <em>one way of working.</em>
+            </>
+          }
+          intro="Each is designed to your space and routines, finished to your taste, and built in stainless steel."
+        />
 
-        <Reveal className="mt-12 grid gap-8 lg:mt-16 lg:grid-cols-12 lg:items-end lg:gap-0">
-          <h2 id="spaces-title" className="display h-lg lg:col-span-7">
-            Four rooms, <em>one way of working.</em>
-          </h2>
-          <p className="lede max-w-[420px] lg:col-span-4 lg:col-start-9 lg:pb-2">
-            Each is designed to your space and routines, finished to your
-            taste, and built in stainless steel.
-          </p>
-        </Reveal>
-
-        <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4 lg:gap-x-6">
-          {services.map((s, i) => (
-            <Reveal
-              as="li"
-              key={s.slug}
-              delay={i * 90}
-            >
-              <Link href={`/services/${s.slug}`} className="group block">
-                <div className="media media-zoom aspect-[3/4]">
-                  <Photo image={s.image} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 24vw" />
+        <ul className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:mt-16 lg:gap-y-16">
+          {services.map((s) => (
+            <Reveal as="li" key={s.slug} className="flex">
+              <Link
+                href={`/services/${s.slug}`}
+                className="group flex w-full flex-col border-b border-line pb-8 transition-colors duration-200 hover:border-graphite/55"
+              >
+                <div className="media media-zoom aspect-[4/3] w-full shrink-0 border border-line bg-travertine transition-colors duration-200 group-hover:border-graphite/35">
+                  <Photo
+                    image={s.image}
+                    sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 44vw"
+                  />
                 </div>
-                <div className="mt-5 flex items-start justify-between gap-6">
-                  <div>
-                    <p className="caption uppercase tracking-[0.12em]">{s.kicker}</p>
-                    <h3 className="mt-2 text-[clamp(1.4rem,1.7vw,1.65rem)] font-light leading-tight tracking-[-0.025em]">
-                      {s.title}
-                    </h3>
-                    <p className="mt-3 max-w-[440px] text-[14px] leading-6 text-muted">
-                      {s.summary}
-                    </p>
-                  </div>
-                  <span
+                <span className="numeral mt-5 text-[13px] text-steel-ink">{s.number}</span>
+                <h3 className="display h-md mt-2 flex items-baseline justify-between gap-3 transition-colors duration-200 group-hover:text-champagne-ink">
+                  <span>{s.title}</span>
+                  <ArrowRight
                     aria-hidden="true"
-                    className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong transition-colors duration-300 group-hover:border-graphite group-hover:bg-graphite group-hover:text-ivory"
-                  >
-                    <ArrowUpRight size={17} strokeWidth={1.4} />
-                  </span>
-                </div>
+                    size={20}
+                    strokeWidth={1.4}
+                    className="shrink-0 self-center text-champagne-ink transition-transform duration-200 group-hover:translate-x-1.5"
+                  />
+                </h3>
+                <p className="note mt-3 flex-1 max-w-[500px]">{s.summary}</p>
+                <span className="mt-4 inline-flex items-center gap-2 text-[14px] font-medium text-graphite transition-colors duration-200 group-hover:text-champagne-ink">
+                  Explore {s.title.toLowerCase()}
+                  <ArrowRight
+                    aria-hidden="true"
+                    size={14}
+                    strokeWidth={1.6}
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </span>
               </Link>
             </Reveal>
           ))}

@@ -3,36 +3,44 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { navigation } from "@/data/navigation";
-import { site, whatsappUrl } from "@/data/site";
+import { services } from "@/data/services";
+import { site, whatsappLink, whatsappUrl } from "@/data/site";
+import { buildFinishWhatsappMessage } from "@/lib/finish";
+import { useFinish } from "./FinishContext";
 import Wordmark from "./Wordmark";
+
+// The navigation entry that opens the list of the four solution pages.
+const SOLUTIONS_ITEM = "Spaces";
 
 export default function Header() {
   const pathname = usePathname();
+  const { pick, hasCustomized } = useFinish();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [solutionsOpen, setSolutionsOpen] = useState(false);
+  const solutionsRef = useRef<HTMLLIElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
 
-  // These pages open with a full-bleed dark image, so the header sits
-  // transparently over it until the visitor scrolls.
-  const hasHero = pathname === "/" || pathname.startsWith("/services/");
-
-  // Over a hero the header stays clear until the hero has scrolled out from
-  // under it; the home page's hero is pinned for more than a screen.
   useEffect(() => {
-    const onScroll = () => {
-      const hero = document.querySelector("[data-hero]");
-      const height = headerRef.current?.offsetHeight ?? 0;
-      setScrolled(
-        hero ? hero.getBoundingClientRect().bottom <= height + 1 : window.scrollY > 24
-      );
+    if (!solutionsOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!solutionsRef.current?.contains(e.target as Node)) setSolutionsOpen(false);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSolutionsOpen(false);
+        solutionsRef.current?.querySelector("button")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointer);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [solutionsOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -42,9 +50,9 @@ export default function Header() {
         menuButton.current?.focus();
       }
     };
-    // The menu is xl:hidden, so close it if the window grows past that,
+    // The menu is lg:hidden, so close it if the window grows past that,
     // or the page would stay inert behind a menu nobody can see.
-    const wide = window.matchMedia("(min-width: 80rem)");
+    const wide = window.matchMedia("(min-width: 64rem)");
     const onWide = () => wide.matches && setMenuOpen(false);
 
     // Keep keyboard and screen-reader focus inside the open menu: everything
@@ -70,60 +78,94 @@ export default function Header() {
     };
   }, [menuOpen]);
 
-  const transparent = hasHero && !scrolled && !menuOpen;
-  const isCurrent = (href: string) => !href.includes("#") && href === pathname;
+  const quoteHref = pathname === "/" ? "/#contact" : "/contact";
+  const isCurrent = (href: string) =>
+    (!href.includes("#") && href === pathname) ||
+    (href.startsWith("/#") && href.replace("/#", "/") === pathname);
 
   return (
     <header
       ref={headerRef}
-      // No backdrop-filter while the menu is open: it would become the
-      // containing block for the fixed menu panel and collapse it.
-      data-solid={transparent || menuOpen ? undefined : ""}
-      className={`site-header fixed inset-x-0 top-0 z-50 ${
-        transparent
-          ? "on-dark border-b border-transparent text-ivory"
-          : menuOpen
-            ? "border-b border-line bg-ivory text-graphite"
-            : "border-b border-line bg-ivory/90 text-graphite backdrop-blur-md"
+      data-solid=""
+      className={`site-header fixed inset-x-0 top-0 z-50 border-b border-line text-graphite ${
+        menuOpen ? "bg-ivory" : "bg-ivory/95 backdrop-blur-md"
       }`}
     >
-      <div className="shell flex h-[var(--header-height)] items-center justify-between gap-6">
+      <div className="shell flex h-[var(--header-height)] items-center justify-between gap-2 sm:gap-6">
         <Link
           href="/"
           aria-label="Sahyadri Steel Studio, home"
-          className="relative z-10 shrink-0"
+          className="relative z-10 shrink-0 py-1"
           onClick={() => setMenuOpen(false)}
         >
           <Wordmark />
         </Link>
 
-        <nav aria-label="Main" className="hidden xl:block">
-          <ul className="flex items-center gap-7 text-[12.5px] tracking-[0.04em]">
-            {navigation.map((item) => (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  aria-current={isCurrent(item.href) ? "page" : undefined}
-                  className={`nav-link transition-opacity ${
-                    transparent ? "opacity-90 hover:opacity-100" : ""
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-5 text-[14px] font-medium xl:gap-7">
+            {navigation.map((item) =>
+              item.label === SOLUTIONS_ITEM ? (
+                <li key={item.label} ref={solutionsRef} className="relative">
+                  <button
+                    type="button"
+                    aria-expanded={solutionsOpen}
+                    aria-controls="solutions-menu"
+                    onClick={() => setSolutionsOpen((open) => !open)}
+                    className="nav-link inline-flex items-center gap-1 whitespace-nowrap text-graphite transition-colors hover:text-champagne-ink"
+                  >
+                    Solutions
+                    <ChevronDown size={14} strokeWidth={1.6} aria-hidden="true" />
+                  </button>
+                  <ul
+                    id="solutions-menu"
+                    hidden={!solutionsOpen}
+                    className="absolute left-1/2 top-full mt-3 w-64 -translate-x-1/2 border border-line bg-ivory p-2 text-graphite shadow-lg"
+                  >
+                    {services.map((s) => (
+                      <li key={s.slug}>
+                        <Link
+                          href={`/services/${s.slug}`}
+                          onClick={() => setSolutionsOpen(false)}
+                          className="block px-3 py-3 text-graphite hover:bg-ivory-deep"
+                        >
+                          {s.title}
+                        </Link>
+                      </li>
+                    ))}
+                    <li>
+                      <Link
+                        href={item.href}
+                        onClick={() => setSolutionsOpen(false)}
+                        className="block border-t border-line px-3 py-3 text-graphite hover:bg-ivory-deep"
+                      >
+                        All spaces
+                      </Link>
+                    </li>
+                  </ul>
+                </li>
+              ) : (
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
+                    aria-current={isCurrent(item.href) ? "page" : undefined}
+                    className="nav-link whitespace-nowrap text-graphite transition-colors hover:text-champagne-ink"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            )}
           </ul>
         </nav>
 
-        <div className="relative z-10 flex items-center gap-3">
+        <div className="relative z-10 flex items-center gap-2 sm:gap-3">
           <Link
-            href="/#contact"
-            className={`btn btn-sm px-4 sm:px-[18px] ${
-              transparent ? "btn-outline-light" : "btn-dark"
-            }`}
+            href={quoteHref}
+            onClick={() => setMenuOpen(false)}
+            className="btn btn-primary btn-sm whitespace-nowrap px-3 sm:px-5"
           >
             <span className="sm:hidden">Quote</span>
-            <span className="hidden sm:inline">Request a Quote</span>
+            <span className="hidden sm:inline">Request Quote</span>
           </Link>
 
           <button
@@ -133,9 +175,7 @@ export default function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
-            className={`menu-toggle flex h-11 w-11 items-center justify-center border transition-colors xl:hidden ${
-              transparent ? "border-ivory/40" : "border-line-strong"
-            }`}
+            className="menu-toggle flex h-11 w-11 items-center justify-center border border-line-strong text-graphite transition-colors hover:border-graphite lg:hidden"
           >
             {menuOpen ? <X size={19} strokeWidth={1.5} /> : <Menu size={19} strokeWidth={1.5} />}
           </button>
@@ -145,7 +185,7 @@ export default function Header() {
       <div
         id="mobile-menu"
         hidden={!menuOpen}
-        className="fixed inset-x-0 bottom-0 top-[var(--header-height)] overflow-y-auto bg-ivory xl:hidden"
+        className="fixed inset-x-0 bottom-0 top-[var(--header-height)] overflow-y-auto bg-ivory lg:hidden"
       >
         <nav aria-label="Mobile" className="shell flex min-h-full flex-col pb-10 pt-6">
           <ul>
@@ -161,24 +201,43 @@ export default function Header() {
                   aria-current={isCurrent(item.href) ? "page" : undefined}
                   className="flex items-center justify-between py-4 font-serif text-[1.9rem] leading-tight tracking-[-0.01em]"
                 >
-                  {item.label}
+                  {item.label === SOLUTIONS_ITEM ? "Solutions" : item.label}
                   <ArrowUpRight size={18} strokeWidth={1.4} className="text-champagne-ink" />
                 </Link>
+                {item.label === SOLUTIONS_ITEM && (
+                  <ul className="-mt-1 mb-4 grid gap-0.5 pl-1">
+                    {services.map((s) => (
+                      <li key={s.slug}>
+                        <Link
+                          href={`/services/${s.slug}`}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex min-h-11 items-center text-[1.05rem] text-muted"
+                        >
+                          {s.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <Link
-              href="/#contact"
+              href={quoteHref}
               onClick={() => setMenuOpen(false)}
-              className="btn btn-dark"
+              className="btn btn-primary"
             >
-              Request a Quote
+              Request Quote
               <ArrowRight size={16} />
             </Link>
             <a
-              href={whatsappUrl}
+              href={
+                hasCustomized
+                  ? whatsappLink(buildFinishWhatsappMessage(pick))
+                  : whatsappUrl
+              }
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-outline"
@@ -187,7 +246,7 @@ export default function Header() {
             </a>
           </div>
 
-          <p className="caption mt-auto pt-10 uppercase tracking-[0.2em]">
+          <p className="caption mt-auto pt-10">
             Shivamogga · Udupi · Karnataka
           </p>
         </nav>
