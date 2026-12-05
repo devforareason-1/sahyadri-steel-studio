@@ -108,11 +108,13 @@ the enquiry form (`EnquiryForm.tsx`).
   disappear while their lists are empty; Instagram follows `showInstagram`.
 - **Styles**: design tokens, section spacing and shared classes (`.section`,
   `.folio`, `.display`, `.btn`) are in `src/app/globals.css`.
-- **Images**: `next/image` with a custom loader (`src/lib/image-loader.ts`)
-  that asks the Unsplash and Pexels CDNs for each responsive size, so stock
-  photos need no image-optimisation service of our own. Local files in
-  `public/` are served as they are. An empty `src` shows a brushed-steel
-  "photograph to come" plate.
+- **Images**: `next/image` with a custom loader (`src/lib/image-loader.ts`).
+  Unsplash photos are resized by Unsplash's CDN. Local photographs (in
+  `public/images/accessories`, `studio`, `stock` and `projects`) have WebP
+  copies at several widths made by `node scripts/images.mjs`, listed in
+  `src/data/image-variants.ts`; each screen gets the smallest copy wide
+  enough. **Run the script after adding or replacing a photograph.** An empty
+  `src` shows a brushed-steel "photograph to come" plate.
 - **SEO**: each page builds its title, description, canonical address and
   link-preview tags through `pageMetadata` in `src/lib/metadata.ts` (the
   home page's wording lives there too). Structured data for the business,

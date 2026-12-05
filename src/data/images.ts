@@ -1,13 +1,15 @@
 // Every photograph on the site is defined here, so swapping in real project
 // photos is a one-file change.
 //
-// To use your own photos: put them in /public/images/... and replace the
-// value with a path such as "/images/projects/kitchen-01.jpg".
+// To use your own photos: put them in /public/images/projects/ (or studio/),
+// replace the value with a path such as "/images/projects/kitchen-01.jpg",
+// then run `node scripts/images.mjs` to make the sized copies.
 //
 // The studio works in stainless steel and glass only, so no image here
 // should show wood fronts or wooden fittings. The photographs below are
 // royalty-free concept images from Unsplash (Unsplash License) and Pexels
-// (Pexels License), both free for commercial use without attribution. Each
+// (Pexels License, saved in /images/stock/ by scripts/images.mjs), both
+// free for commercial use without attribution. Each
 // was checked to show steel, glass, lacquer or matte metal rather than
 // wooden cabinetry. They are illustrative only and do not show Sahyadri
 // Steel Studio projects.
@@ -18,9 +20,6 @@
 
 const unsplash = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop`;
-
-const pexels = (id: number) =>
-  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg`;
 
 export type Img = {
   src: string;
@@ -56,7 +55,7 @@ export const images = {
     alt: "Brushed-steel tap running into a double sink",
   },
   steelVessels: {
-    src: pexels(28726706),
+    src: "/images/stock/pexels-28726706.jpg",
     alt: "Stacked stainless-steel cooking pots, lit warmly in a kitchen",
   },
   plateBasket: {
@@ -134,7 +133,7 @@ export const images = {
     alt: "Fitted wardrobe with glass-fronted hanging, lit shelves, sliding panels and a dressing niche",
   },
   glassShutters: {
-    src: pexels(6492385),
+    src: "/images/stock/pexels-6492385.jpg",
     alt: "Bedroom with a full-height glass wardrobe in slim metal profiles",
   },
   mirrorWardrobe: {
@@ -165,11 +164,11 @@ export const images = {
 
   /* Vanities */
   vanityGloss: {
-    src: pexels(6538892),
+    src: "/images/stock/pexels-6538892.jpg",
     alt: "Wall-hung vanity with glossy dark fronts, a vessel basin and a long mirror",
   },
   vanityMarble: {
-    src: pexels(6301184),
+    src: "/images/stock/pexels-6301184.jpg",
     alt: "Vanity with soft-grey drawers, a marble counter and a round mirror",
   },
 
@@ -211,7 +210,7 @@ export const images = {
 
   /* Full home */
   fullHome: {
-    src: pexels(6492403),
+    src: "/images/stock/pexels-6492403.jpg",
     alt: "Open-plan living and kitchen with glossy lacquered units",
   },
   homeCharcoalIsland: {

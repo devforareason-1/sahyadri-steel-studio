@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { imageVariants } from "@/data/image-variants";
 import { useState } from "react";
 import type { Img } from "@/data/images";
 
@@ -56,7 +57,7 @@ export default function Photo({
       fetchPriority={priority ? "high" : undefined}
       loading={priority ? undefined : loading ?? "lazy"}
       quality={quality}
-      unoptimized={image.src.startsWith("/")}
+      unoptimized={image.src.startsWith("/") && !(image.src in imageVariants)}
       onError={() => setFailed(true)}
       className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`}
     />

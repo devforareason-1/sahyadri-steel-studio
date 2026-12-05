@@ -2,9 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    // Unsplash and Pexels resize on their own CDNs, so a custom loader asks
-    // them for each size (see src/lib/image-loader.ts); the site needs no
-    // image-optimisation service of its own.
+    // Unsplash resizes on its own CDN and local photographs have sized
+    // copies made by scripts/images.mjs, so a custom loader picks each size
+    // (src/lib/image-loader.ts); the site needs no image service of its own.
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
     qualities: [60, 70, 75, 80],
