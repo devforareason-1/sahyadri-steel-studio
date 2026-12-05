@@ -547,8 +547,8 @@
 }
 
 /* ── Motion ─────────────────────────────────────────────────────────────
-   Kept deliberately quiet: the home page's photograph is wiped open once
-   (see Hero.tsx), a solution page's hero settles once, images and section
+   Kept deliberately quiet: the home page's hero plays once on load (see
+   Hero.tsx), a solution page's hero settles once, images and section
    titles reveal as they arrive, and nothing else moves on its own. */
 
 /* A solution page's hero photograph. Scale only: fading it in from
@@ -607,19 +607,21 @@ dialog::backdrop {
   background: rgb(var(--ink-rgb) / 0.94);
 }
 
-/* The home page's hero photograph arrives once, wiped open from the top.
-   clip-path only, so the image itself paints at once (no fade). */
-@keyframes wipe-down {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
+/* A visitor who has already seen the opening film starts from its last frame:
+   set before the first paint by Hero.tsx, so there is no dark flash. */
+html[data-film-seen] .hero-scene [data-lit] {
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
 }
 
-.hero-wipe {
-  animation: wipe-down 1400ms var(--ease-out) 150ms both;
+html[data-film-seen] .hero-scene [data-late] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+}
+
+html[data-film-seen] .hero-scene h1 {
+  letter-spacing: 0.2em;
 }
 
 .site-header {

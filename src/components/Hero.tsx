@@ -1,44 +1,344 @@
-import Link from "next/link";
+"use client";
+
 import { ArrowRight } from "lucide-react";
+import {
+  animate,
+  motion,
+  type MotionValue,
+  useMotionTemplate,
+  useMotionValue,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from "motion/react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { images } from "@/data/images";
 import Photo from "./Photo";
 
-// The home page's arrival: one statement on the cream ground and one tall
-// photograph of the idea itself, a coloured front opening onto steel. The
-// photograph is revealed by a single vertical wipe (.hero-wipe); nothing
-// else moves. Rendered on the server, so the headline is the first paint.
-//
-// After the photo shoot this becomes a full-bleed photograph or film of a
-// real Sahyadri kitchen (direction 1 in the audit); the words stay.
-export default function Hero() {
-  return (
-    <section data-hero aria-labelledby="hero-title" className="border-b border-line">
-      <div className="shell grid items-end gap-x-[clamp(32px,5vw,96px)] gap-y-10 pb-[clamp(40px,6vw,88px)] pt-[calc(var(--header-height)+clamp(32px,5vw,72px))] lg:min-h-svh lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <div className="self-center">
-          <h1 id="hero-title" className="display h-peak max-w-[9ch]">
-            Steel, made <em>warm.</em>
-          </h1>
-          <p className="lede mt-[clamp(20px,2.4vw,36px)] max-w-[44ch]">
-            A women-led design studio for kitchens, wardrobes and bathrooms in
-            Shivamogga and Udupi. Every cabinet is built in stainless steel and
-            finished in the colour you choose.
-          </p>
-          <Link href="/contact" className="link-line mt-[clamp(28px,3vw,44px)]">
-            Visit the studio
-            <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
-          </Link>
-        </div>
+// How long the lighting film runs, in seconds.
+const FILM_LENGTH = 8;
 
-        <figure className="w-full max-w-[560px] justify-self-end max-lg:max-w-none">
-          <div className="media hero-wipe aspect-[4/5]">
-            <Photo
-              image={images.heroPortrait}
-              sizes="(max-width: 1023px) 100vw, 40vw"
-              priority
-            />
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+function watchReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+const FILM_NOTE = "sahyadri-film-played";
+function filmPlayed() {
+  try {
+    return sessionStorage.getItem(FILM_NOTE) !== null;
+  } catch {
+    return false;
+  }
+}
+function noteFilmPlayed() {
+  try {
+    sessionStorage.setItem(FILM_NOTE, "1");
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+const LAMP_LEFT = "24%";
+const LAMP_MIDDLE = "49.5%";
+const LAMP_RIGHT = "75%";
+const LAMP_TOP = "30%";
+
+function Subtitle() {
+  return (
+    <p className="max-w-[38ch] text-[clamp(1.05rem,1.55vw,1.3rem)] leading-snug text-ivory [text-shadow:0_2px_6px_rgb(0_0_0/0.85),0_0_22px_rgb(0_0_0/0.65)]">
+      Stainless-steel kitchens, wardrobes and vanities that won&rsquo;t swell, warp or
+      rot in the monsoon.
+      <span className="mt-1.5 block text-[0.86em] text-ivory/90">
+        A women-led design studio in Shivamogga and Udupi.
+      </span>
+    </p>
+  );
+}
+
+function Actions() {
+  return (
+    <div className="relative z-10 mt-auto flex w-full max-w-[640px] flex-wrap items-center justify-center gap-3.5 pt-6 sm:gap-4 sm:pt-8">
+      <a href="#contact" className="btn btn-primary whitespace-nowrap">
+        Request Quote
+        <ArrowRight size={16} strokeWidth={1.6} />
+      </a>
+      <a
+        href="/finishes"
+        className="btn whitespace-nowrap border-ivory/35 bg-[#2b211b]/85 font-semibold text-ivory backdrop-blur-sm hover:border-ivory/70 hover:bg-[#2b211b]"
+      >
+        Try finish builder
+      </a>
+    </div>
+  );
+}
+
+function Name({ className = "" }: { className?: string }) {
+  return (
+    <h1 id="hero-title" data-hero-name className={`flex flex-col items-center leading-none ${className}`}>
+      <span className="font-serif text-[clamp(2.5rem,6.5vw,5.25rem)] font-light uppercase [text-shadow:0_4px_28px_rgb(0_0_0/0.65),0_0_60px_rgb(255_226_180/0.22)]">
+        Sahyadri
+      </span>{" "}
+      <span aria-hidden="true" className="steel-rule my-[clamp(10px,1.2vw,18px)] w-full" />
+      <span className="text-[clamp(13px,1.25vw,16px)] font-semibold uppercase tracking-[0.54em] text-ivory [text-shadow:0_2px_6px_rgb(0_0_0/0.92),0_0_20px_rgb(0_0_0/0.75)]">
+        Steel Studio
+      </span>
+    </h1>
+  );
+}
+
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="absolute left-1/2 top-1/2 aspect-[3/2] w-[min(max(100vw,125svh),155vw)] -translate-x-1/2 -translate-y-1/2 max-sm:top-[52%] max-sm:w-[155vw]">
+      {children}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[linear-gradient(#2b211b_1%,transparent_16%,transparent_84%,#2b211b_99%),linear-gradient(90deg,rgb(43_33_27/0.6),transparent_16%,transparent_76%,rgb(43_33_27/0.92)_93%)]"
+      />
+    </div>
+  );
+}
+
+function Kitchen({ priority = false }: { priority?: boolean }) {
+  return (
+    <div className="absolute inset-0">
+      <Photo
+        image={images.kitchenIsland}
+        sizes="(max-width: 640px) 100vw, (max-aspect-ratio: 3/2) 130vh, 100vw"
+        quality={70}
+        priority={priority}
+        loading={priority ? undefined : "eager"}
+      />
+    </div>
+  );
+}
+
+function Lamp({ left, opacity }: { left: string; opacity?: MotionValue<number> }) {
+  return (
+    <motion.div
+      data-late
+      aria-hidden="true"
+      style={{ left, top: LAMP_TOP, opacity }}
+      className="absolute aspect-square w-[34%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_176_92/0.6),transparent)] mix-blend-screen"
+    />
+  );
+}
+
+function CounterGlow({ opacity }: { opacity?: MotionValue<number> }) {
+  return (
+    <motion.div
+      data-late
+      aria-hidden="true"
+      style={{ opacity }}
+      className="absolute inset-x-0 top-[52%] h-[42%] bg-[radial-gradient(ellipse_closest-side,rgb(255_190_115/0.32),transparent)] mix-blend-screen"
+    />
+  );
+}
+
+function Scrim({ opacity }: { opacity?: MotionValue<number> }) {
+  return (
+    <motion.div
+      data-late
+      aria-hidden="true"
+      style={{ opacity }}
+      className="absolute inset-0 bg-[radial-gradient(ellipse_90%_42%_at_50%_46%,rgb(43_33_27/0.62),transparent)]"
+    />
+  );
+}
+
+// Compact hero framing below the fixed header: headline & subtitle sit cleanly
+// in the upper-middle focal area while both CTA buttons anchor near the bottom edge.
+const STAGE_LAYOUT =
+  "flex flex-col items-center justify-between px-[var(--gutter)] pt-[calc(var(--header-height)+clamp(44px,6svh,56px))] pb-[clamp(28px,4.5svh,44px)]";
+const WORDS_LAYOUT =
+  "relative my-auto flex flex-col items-center text-center";
+const COPY_LAYOUT = "mt-5 flex flex-col items-center sm:mt-6";
+
+function StillHero() {
+  return (
+    <section
+      data-hero
+      data-tone="dark"
+      aria-labelledby="hero-title"
+      className={`on-dark relative min-h-[500px] overflow-hidden bg-[#2b211b] text-ivory sm:h-[clamp(520px,68svh,640px)] ${STAGE_LAYOUT}`}
+    >
+      <Frame>
+        <Kitchen priority />
+        <Lamp left={LAMP_LEFT} />
+        <Lamp left={LAMP_MIDDLE} />
+        <Lamp left={LAMP_RIGHT} />
+        <CounterGlow />
+      </Frame>
+      <Scrim />
+      <div className={WORDS_LAYOUT}>
+        <Name className="tracking-[0.2em]" />
+        <div className={COPY_LAYOUT}>
+          <Subtitle />
+        </div>
+      </div>
+      <Actions />
+    </section>
+  );
+}
+
+export default function Hero() {
+  const reduce = useSyncExternalStore(
+    watchReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false
+  );
+  const stage = useRef<HTMLDivElement>(null);
+  const hurryRef = useRef<(() => void) | null>(null);
+  const p = useMotionValue(0);
+
+  useEffect(() => {
+    const photo = stage.current?.querySelector<HTMLImageElement>("[data-lit] img");
+    if (reduce || !stage.current) {
+      p.set(1);
+      return;
+    }
+    if (filmPlayed() || window.scrollY > 0) {
+      noteFilmPlayed();
+      p.set(1);
+      delete document.documentElement.dataset.filmSeen;
+      return;
+    }
+
+    let film: ReturnType<typeof animate> | undefined;
+    let waiting: ReturnType<typeof setTimeout> | undefined;
+    const roll = () => {
+      if (film) return;
+      clearTimeout(waiting);
+      film = animate(p, 1, { duration: FILM_LENGTH, ease: "linear" });
+    };
+    const hurry = () => {
+      film?.stop();
+      clearTimeout(waiting);
+      film = animate(p, 1, { duration: 0.5, ease: "easeOut" });
+    };
+
+    hurryRef.current = hurry;
+    if (!photo || photo.complete) roll();
+    else {
+      photo.addEventListener("load", roll, { once: true });
+      waiting = setTimeout(roll, 1800);
+    }
+    window.addEventListener("scroll", hurry, { once: true, passive: true });
+    window.addEventListener("keydown", hurry, { once: true });
+
+    return () => {
+      hurryRef.current = null;
+      film?.stop();
+      clearTimeout(waiting);
+      photo?.removeEventListener("load", roll);
+      window.removeEventListener("scroll", hurry);
+      window.removeEventListener("keydown", hurry);
+    };
+  }, [p, reduce]);
+
+  useMotionValueEvent(p, "change", (v) => {
+    if (v > 0) noteFilmPlayed();
+  });
+
+  const middleOn = useTransform(p, [0.02, 0.12], [0, 1]);
+  const sidesOn = useTransform(p, [0.1, 0.2], [0, 1]);
+  const middleReach = useTransform(p, [0.02, 0.42], [0, 110]);
+  const sidesReach = useTransform(p, [0.1, 0.45], [0, 110]);
+  const pools = useMotionTemplate`radial-gradient(ellipse ${middleReach}% calc(${middleReach}% * 1.55) at ${LAMP_MIDDLE} ${LAMP_TOP}, #000 0%, #000 35%, transparent 100%), radial-gradient(ellipse ${sidesReach}% calc(${sidesReach}% * 1.55) at ${LAMP_LEFT} ${LAMP_TOP}, #000 0%, #000 35%, transparent 100%), radial-gradient(ellipse ${sidesReach}% calc(${sidesReach}% * 1.55) at ${LAMP_RIGHT} ${LAMP_TOP}, #000 0%, #000 35%, transparent 100%)`;
+  const counterOn = useTransform(p, [0.08, 0.35], [0, 1]);
+  const scrimOn = useTransform(p, [0.1, 0.3], [0, 1]);
+  const photoScale = useTransform(p, [0, 1], [1.06, 1]);
+
+  const nameSpacing = useTransform(p, [0.08, 0.32], [0.55, 0.2]);
+  const nameLetters = useMotionTemplate`${nameSpacing}em`;
+  const nameBlur = useTransform(p, [0.08, 0.3], [10, 0]);
+  const nameFilter = useMotionTemplate`blur(${nameBlur}px)`;
+  const nameOpacity = useTransform(p, [0.08, 0.28], [0, 1]);
+
+  const { scrollY } = useScroll();
+  const photoY = useTransform(scrollY, (v) => v * 0.28);
+  const wordsLeave = useTransform(scrollY, [0, 360], [1, 0]);
+  const wordsY = useTransform(scrollY, (v) => v * -0.1);
+  const skipVisibility = useTransform(p, (v) => (v < 0.95 ? "visible" : "hidden"));
+
+  if (reduce) return <StillHero />;
+
+  return (
+    <section
+      data-hero
+      data-tone="dark"
+      aria-labelledby="hero-title"
+      className="hero-scene on-dark relative bg-[#2b211b] text-ivory"
+    >
+      <div
+        ref={stage}
+        data-hero-stage
+        className={`relative min-h-[500px] overflow-hidden sm:h-[clamp(520px,68svh,640px)] ${STAGE_LAYOUT}`}
+      >
+        <motion.div style={{ scale: photoScale, y: photoY }} className="absolute inset-0">
+          <Frame>
+            <div className="absolute inset-0 brightness-[0.4]">
+              <Kitchen priority />
+            </div>
+            <div aria-hidden="true" className="absolute inset-0 bg-[rgb(43_33_27/0.88)]" />
+
+            <motion.div
+              data-lit
+              style={{ maskImage: pools, WebkitMaskImage: pools }}
+              className="absolute inset-0 brightness-[1.04] saturate-[1.1] sepia-[0.24]"
+            >
+              <Kitchen priority />
+              <div aria-hidden="true" className="absolute inset-0 bg-[rgb(255_160_80/0.12)] mix-blend-soft-light" />
+            </motion.div>
+
+            <Lamp left={LAMP_MIDDLE} opacity={middleOn} />
+            <Lamp left={LAMP_LEFT} opacity={sidesOn} />
+            <Lamp left={LAMP_RIGHT} opacity={sidesOn} />
+            <CounterGlow opacity={counterOn} />
+          </Frame>
+        </motion.div>
+
+        <Scrim opacity={scrimOn} />
+
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_80vmax_55vmax_at_50%_50%,transparent_55%,rgb(43_33_27/0.6)_100%)]"
+        />
+
+        <motion.div
+          data-late
+          style={{ opacity: wordsLeave, y: wordsY }}
+          className={WORDS_LAYOUT}
+        >
+          <motion.div
+            data-late
+            style={{ opacity: nameOpacity, letterSpacing: nameLetters, filter: nameFilter }}
+          >
+            <Name />
+          </motion.div>
+          <div className={COPY_LAYOUT}>
+            <Subtitle />
           </div>
-          <figcaption className="caption mt-3 text-muted">Colour outside. Steel inside.</figcaption>
-        </figure>
+        </motion.div>
+
+        <motion.div
+          data-late
+          style={{ opacity: wordsLeave }}
+          className="relative z-10 mt-auto flex w-full justify-center"
+        >
+          <Actions />
+        </motion.div>
+
+        <motion.button
+          type="button"
+          onClick={() => hurryRef.current?.()}
+          style={{ visibility: skipVisibility }}
+          className="hero-skip absolute right-[var(--gutter)] top-[calc(var(--header-height)+10px)] inline-flex min-h-11 items-center text-[13px] text-ivory/85 underline underline-offset-4 hover:text-ivory"
+        >
+          Skip intro
+        </motion.button>
       </div>
     </section>
   );

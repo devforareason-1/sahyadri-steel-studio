@@ -81,17 +81,21 @@ the enquiry form (`EnquiryForm.tsx`).
 ## How the site is put together
 
 - **Home page** (`src/app/page.tsx`): seven chapters, each carried by one
-  photograph or one idea: Hero (arrival), Studio (who we are), Spaces (the
+  photograph or one idea: Hero (the lighting film), Studio (who we are), Spaces (the
   rooms, kitchens first and large), Material (`WhySteel.tsx`: colour outside,
   steel inside; the one place the monsoon is mentioned), Instagram ("From the
   studio"), Process (with timings) and Visit (the two studios, booking and
   WhatsApp). Testimonials appear between Process and Visit once
   `testimonials` has real, consented reviews. The finish builder and partner
   logos live on the kitchens page; the full enquiry form on `/contact`.
-- **Hero** (`Hero.tsx`): a server-rendered statement on the cream ground and
-  one tall photograph (`images.heroPortrait`), wiped open once (`.hero-wipe`).
-  After the photo shoot it becomes a full-bleed photograph or film of a real
-  Sahyadri kitchen; the words stay.
+- **Hero** (`Hero.tsx`): a short film that plays once a visit on load. A dark
+  kitchen island's three pendants switch on one after another, warm light
+  spreads over the room, and the studio's name then the headline and buttons
+  appear. A refresh or a return to the page shows the finished scene; scrolling
+  or pressing a key hurries it to the end; `FILM_LENGTH` sets its length.
+  Visitors who prefer reduced motion, and browsers without JavaScript, see the
+  lit scene straight away. Scrolling away has a parallax: the room drifts at a
+  fraction of the scroll while the words rise and fade.
 - **Page transitions**: pages cross-fade (`<ViewTransition>` in
   `layout.tsx`), and a room's photograph on the home page carries into its
   page's hero (`room-<slug>` in `Spaces.tsx` and the solution page). The
@@ -137,7 +141,7 @@ Tokens and classes live in `src/app/globals.css`. Keep to these rules when addin
   Headlines have ranks: `.h-peak` (one or two per page), `.h-lg` / `.h-statement`,
   `.h-md`, `.h-sm`. Text is `.lede`, body, `.note` or `.caption`; nothing below 13px.
 - **Emphasis:** `<em>` in a headline is the italic, never a paler colour, and is
-  kept for two moments a page (on the home page: the hero and Material).
+  kept for two moments a page.
 - **Colour:** one cream ground (`--ivory`), espresso for photography and film bands,
   a true steel grey (`--steel`, `--steel-line`) for hairlines. Brass fill
   (`.btn-primary`) means the next step and is used for nothing else.
