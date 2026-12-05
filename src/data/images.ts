@@ -22,14 +22,20 @@ const unsplash = (id: string) =>
 const pexels = (id: number) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg`;
 
-export type Img = { src: string; alt: string };
+export type Img = {
+  src: string;
+  alt: string;
+  ratio?: number; // width ÷ height, so galleries can show the whole picture
+};
 
 export const images = {
   /* Kitchens */
-  // The home page's opening scene: starts in the dark and is lit by scroll.
-  kitchenNight: {
-    src: unsplash("photo-1695542958346-d51b0c2f1917"),
-    alt: "Black kitchen with a dark marble island, marble backsplash and brushed-steel trims",
+  // The home page's opening scene: starts in the dark, and scrolling switches
+  // on its three pendants. Hero.tsx places the light on them, so another photo
+  // here needs its LAMP_ positions updating.
+  kitchenIsland: {
+    src: unsplash("photo-1582417746335-b781b445c610"),
+    alt: "Kitchen island with a pale stone counter under three warm pendant lights, in a dark room",
   },
   kitchenSteel: {
     src: unsplash("photo-1639405069836-f82aa6dcb900"),
@@ -55,17 +61,69 @@ export const images = {
     src: unsplash("photo-1676907229752-ac14b0152b92"),
     alt: "Looking down into a deep drawer fitted with a metal plate, bowl and cup organiser",
   },
-  cutleryDrawer: {
-    src: "",
-    alt: "Stainless-steel cutlery and spoon organiser in a top drawer",
+
+  kitchenGlossGrey: {
+    src: unsplash("photo-1682662045846-77f6e1ce55b4"),
+    alt: "Gloss grey handle-less kitchen with lit marble backsplash and built-in black ovens",
+    ratio: 3 / 2,
   },
-  tallUnit: {
-    src: "",
-    alt: "Stainless-steel tall pantry pull-out, open, with dabbas and oil bottles",
+  kitchenMatteCharcoal: {
+    src: unsplash("photo-1599941973480-33ce6bbca25d"),
+    alt: "Matte charcoal L-shaped kitchen with handle-less drawers under a wide window",
+    ratio: 2926 / 2718,
   },
-  cornerUnit: {
-    src: "",
-    alt: "Stainless-steel corner carousel swung out of a base cabinet",
+  kitchenTallOven: {
+    src: unsplash("photo-1722605919304-02de79390a39"),
+    alt: "Metallic grey tall units with a built-in oven and a black stone counter",
+    ratio: 2 / 3,
+  },
+  kitchenGlassLit: {
+    src: unsplash("photo-1656646424775-23849832a088"),
+    alt: "Gloss grey kitchen with frosted-glass wall units, a steel-handled run and a white island",
+    ratio: 3 / 2,
+  },
+  steelPots: {
+    src: unsplash("photo-1604414499020-f9ac575bc5ec"),
+    alt: "Stainless-steel pots on a brushed-steel shelf, against the dark",
+    ratio: 2 / 3,
+  },
+
+  /* Kitchen accessories: uniform 800x1000 (4:5) stainless-steel studio visuals. */
+  accessoryBottles: {
+    src: "/images/accessories/bottle-pullout.jpg",
+    alt: "Slim 304 stainless-steel bottle and spice pull-out rack drawn out of a matte charcoal base cabinet",
+  },
+  accessoryCarousel: {
+    src: "/images/accessories/corner-carousel.jpg",
+    alt: "Two-tier brushed stainless-steel corner carousel swung out of a matte graphite kitchen cabinet holding steel pots",
+  },
+  accessoryTandem: {
+    src: "/images/accessories/tandem-box.jpg",
+    alt: "Deep brushed stainless-steel tandem drawer box pulled open in a dark charcoal steel cabinet, holding pressure cookers and pans",
+  },
+  accessoryIroning: {
+    src: "/images/accessories/ironing-table.jpg",
+    alt: "Compact fold-out ironing board extending on stainless-steel telescopic runners from a matte ivory steel utility cabinet",
+  },
+  accessoryDrawer: {
+    src: "/images/accessories/drawers.jpg",
+    alt: "Slim-sided matte ivory and brushed stainless-steel kitchen drawers open to reveal gallery rails",
+  },
+  accessoryLeMans: {
+    src: "/images/accessories/lemans-corner.jpg",
+    alt: "Dual-tier brushed stainless-steel LeMans blind-corner trays swung out of a matte graphite cabinet holding steel bowls",
+  },
+  accessoryWicker: {
+    src: "/images/accessories/wicker-baskets.jpg",
+    alt: "Three aerated pull-out pantry baskets on brushed stainless-steel runners inside a matte taupe steel cabinet frame",
+  },
+  accessoryCutlery: {
+    src: "/images/accessories/pvc-cutlery.jpg",
+    alt: "Open stainless-steel drawer with a dark anthracite divided tray holding steel spoons, forks and ladles",
+  },
+  accessoryBin: {
+    src: "/images/accessories/waste-bin.jpg",
+    alt: "Brushed 304 stainless-steel waste bin mounted inside a matte warm cream under-sink steel cabinet door with lift-lid arm",
   },
 
   /* Wardrobes */
@@ -82,6 +140,27 @@ export const images = {
     alt: "Sliding mirror wardrobe in slim black profiles, open to show the hanging",
   },
 
+  wardrobeBronzeGlass: {
+    src: unsplash("photo-1662454419622-a41092ecd245"),
+    alt: "Fluted panel wardrobe with a bronze-framed glass door, lit shelves and a dressing niche",
+    ratio: 12154 / 8625,
+  },
+  wardrobeCorridor: {
+    src: unsplash("photo-1792270219156-9327e8175161"),
+    alt: "Long dressing corridor with lit glass-fronted wardrobes above soft-grey drawers",
+    ratio: 2 / 3,
+  },
+  wardrobeSmokedGlass: {
+    src: unsplash("photo-1765766600589-ddad380d6534"),
+    alt: "Smoked-glass wardrobe in dark profiles, with shirts on a lit hanging rail",
+    ratio: 2 / 3,
+  },
+  wardrobeFrostedGrid: {
+    src: unsplash("photo-1623050804066-42bcedb4e81d"),
+    alt: "Corner wardrobe of frosted-glass panels in dark frames, with a mirrored dressing unit",
+    ratio: 3 / 2,
+  },
+
   /* Vanities */
   vanityGloss: {
     src: pexels(6538892),
@@ -92,10 +171,36 @@ export const images = {
     alt: "Vanity with soft-grey drawers, a marble counter and a round mirror",
   },
 
+  vanityRoundMirror: {
+    src: unsplash("photo-1721824320387-4ec47af1ea9c"),
+    alt: "White wall-hung vanity with a black wall tap under a round black-framed mirror",
+    ratio: 2 / 3,
+  },
+  vanityBrass: {
+    src: unsplash("photo-1782805180061-3d131e792074"),
+    alt: "Graphite vanity with brass pulls and tap against teal tiles and marble",
+    ratio: 5357 / 8032,
+  },
+  vanityMatteBlack: {
+    src: unsplash("photo-1782805152909-2cf5a123fd7b"),
+    alt: "Wall-hung matte black vanity with an oval mirror and a black towel rail",
+    ratio: 2 / 3,
+  },
+  vanityBlackMarble: {
+    src: unsplash("photo-1765766556463-180500e61ea8"),
+    alt: "Black vanity with a white vessel basin between marble walls and a long mirror",
+    ratio: 2 / 3,
+  },
+  basinBlackOval: {
+    src: unsplash("photo-1769763917830-7b9c8317329d"),
+    alt: "Black oval basin with a steel wall tap on a stone counter",
+    ratio: 3795 / 1318,
+  },
+
   /* The studio */
   studioSamples: {
-    src: unsplash("photo-1763076470404-23554ef26747"),
-    alt: "Sample board of a graphite lacquer front with a steel handle, marble, stone and fabric",
+    src: "/images/studio/material-trio.jpg",
+    alt: "Curated architectural sample trio of brushed stainless steel, warm wood-grain finish plaque, and honed white marble in natural daylight",
   },
   processSwatches: {
     src: unsplash("photo-1667400104764-a5fd01a919b0"),
@@ -106,5 +211,20 @@ export const images = {
   fullHome: {
     src: pexels(6492403),
     alt: "Open-plan living and kitchen with glossy lacquered units",
+  },
+  homeCharcoalIsland: {
+    src: unsplash("photo-1687942691222-0876157ac76f"),
+    alt: "High-rise living room opening onto a charcoal island and white handle-less kitchen",
+    ratio: 3 / 2,
+  },
+  homeWhiteOpenPlan: {
+    src: unsplash("photo-1772475385317-09f9ef320474"),
+    alt: "White open-plan home with a low media unit, a sculptural sofa and a pale kitchen beyond",
+    ratio: 5898 / 3906,
+  },
+  homeMarbleLiving: {
+    src: unsplash("photo-1761679296778-7f245d39148d"),
+    alt: "Marble-floored living room running into a dark and white lacquered kitchen",
+    ratio: 4188 / 5235,
   },
 } satisfies Record<string, Img>;

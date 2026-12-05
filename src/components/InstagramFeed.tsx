@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { instagramPosts, type InstagramPost } from "@/data/instagram";
 import { site } from "@/data/site";
@@ -27,24 +27,55 @@ function embedUrl(url: string) {
   return `https://www.instagram.com/${kind}/${match[2]}/embed/`;
 }
 
-// A link-only entry: Instagram's own player, loaded only when near view.
-// The frame is sized from the tile's width (container units): Instagram's
-// profile bar (~54px), the 4:5 media, and the "View more on Instagram" line
-// (~46px). It ends there on purpose, leaving out the likes and comment bar.
+// A link-only entry: Instagram's own player, deferred until scrolled near so
+// heavy social embed frames never block initial page load or mobile scrolling.
 function Embed({ post }: { post: InstagramPost }) {
   const src = embedUrl(post.url);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [mountFrame, setMountFrame] = useState(false);
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || !src || mountFrame) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setMountFrame(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "260px 120px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [src, mountFrame]);
+
   // Not a post or reel link (a profile, say): fall back to a plain tile.
   if (!src) return <Tile post={post} image={{ src: "", alt: post.caption ?? "Instagram post" }} />;
   return (
-    <div className="@container overflow-hidden border border-line bg-white">
-      <iframe
-        src={src}
-        title={post.caption ? `${post.caption} on Instagram` : "Instagram reel"}
-        loading="lazy"
-        allow="encrypted-media; picture-in-picture; clipboard-write"
-        scrolling="no"
-        className="block h-[calc(125cqw+95px)] w-full border-0"
-      />
+    <div ref={boxRef} className="@container overflow-hidden border border-line bg-white">
+      {mountFrame ? (
+        <iframe
+          src={src}
+          title={post.caption ? `${post.caption} on Instagram` : "Instagram reel"}
+          loading="lazy"
+          allow="encrypted-media; picture-in-picture; clipboard-write"
+          scrolling="no"
+          className="block h-[calc(125cqw+95px)] w-full border-0"
+        />
+      ) : (
+        <a
+          href={post.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-[calc(125cqw+95px)] w-full flex-col items-center justify-center gap-3 bg-ivory-deep p-6 text-center text-graphite"
+        >
+          <InstagramIcon size={22} />
+          <span className="text-[14px] font-medium">
+            {post.caption ?? "View studio reel on Instagram"}
+          </span>
+        </a>
+      )}
     </div>
   );
 }

@@ -2,48 +2,68 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { whatsappUrl } from "@/data/site";
+import { whatsappLink, whatsappUrl } from "@/data/site";
+import { buildFinishWhatsappMessage } from "@/lib/finish";
+import { useFinish } from "./FinishContext";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 export default function WhatsAppButton() {
   const pathname = usePathname();
-  const [nearForm, setNearForm] = useState(false);
+  const { pick, hasCustomized } = useFinish();
+  const [nearBlockedZone, setNearBlockedZone] = useState(false);
   const [pastHero, setPastHero] = useState(false);
 
-  // Stay out of the way on the first screen and beside the enquiry form,
-  // where WhatsApp is already offered.
+  // Stay out of the way on the first screen, beside the enquiry form, and over
+  // the footer where direct WhatsApp links and map controls sit.
   useEffect(() => {
     const hasHero = Boolean(document.querySelector("[data-hero]"));
     const onScroll = () =>
-      setPastHero(!hasHero || window.scrollY > window.innerHeight * 0.5);
+      setPastHero(!hasHero || window.scrollY > 240);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    const target = document.getElementById("contact");
-    const observer = target
-      ? new IntersectionObserver(([entry]) => setNearForm(entry.isIntersecting), {
-          threshold: 0.05,
-        })
-      : null;
-    if (target) observer?.observe(target);
+    const targets = [
+      document.getElementById("contact"),
+      document.querySelector("footer"),
+    ].filter((el): el is HTMLElement => Boolean(el));
+
+    const visibleTargets = new Set<Element>();
+    const observer =
+      targets.length > 0
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) visibleTargets.add(entry.target);
+                else visibleTargets.delete(entry.target);
+              }
+              setNearBlockedZone(visibleTargets.size > 0);
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    targets.forEach((t) => observer?.observe(t));
 
     return () => {
       window.removeEventListener("scroll", onScroll);
       observer?.disconnect();
-      setNearForm(false);
+      setNearBlockedZone(false);
     };
   }, [pathname]);
 
-  const hidden = nearForm || !pastHero;
+  const hidden = nearBlockedZone || !pastHero;
+  const href = hasCustomized
+    ? whatsappLink(buildFinishWhatsappMessage(pick))
+    : whatsappUrl;
 
   return (
+    <aside aria-label="WhatsApp">
     <a
-      href={whatsappUrl}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
       tabIndex={hidden ? -1 : undefined}
-      className={`group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-14 items-center gap-3 rounded-full border border-ivory/10 bg-graphite pl-4 pr-4 text-ivory shadow-[0_10px_30px_-10px_rgba(0,0,0,.4)] transition-[opacity,transform,background-color] duration-500 hover:bg-walnut md:bottom-6 md:right-6 md:pr-6 ${
+      className={`group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-12 items-center gap-3 border border-champagne/60 bg-graphite pl-3 pr-3 text-ivory transition-[opacity,transform,background-color] duration-500 hover:bg-walnut md:bottom-6 md:right-6 md:pr-6 ${
         hidden ? "pointer-events-none translate-y-6 opacity-0" : ""
       }`}
     >
@@ -52,5 +72,6 @@ export default function WhatsAppButton() {
         Chat with us
       </span>
     </a>
+    </aside>
   );
 }

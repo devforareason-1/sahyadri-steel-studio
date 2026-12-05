@@ -39,7 +39,7 @@ never touch a component.
 | Studio addresses, hours and phone numbers | `src/data/site.ts` (`locations`) |
 | Solutions (kitchens, wardrobes, vanities, full home) and their pages | `src/data/services.ts` |
 | Concept projects (set `completed: true` for real work) | `src/data/projects.ts` |
-| Finishes, hardware, range sizes, testimonials, partner brands | `src/data/content.ts` |
+| Finishes, hardware, range sizes, kitchen accessories, the six studio numbers, testimonials, partner brands | `src/data/content.ts` |
 | Instagram posts, and the switch that shows the section | `src/data/instagram.ts` |
 | Header menu | `src/data/navigation.ts` |
 | Partner logo files | `public/images/partners/` |
@@ -54,14 +54,23 @@ the enquiry form (`EnquiryForm.tsx`).
 
 - **Home page** (`src/app/page.tsx`): Hero, Studio, Spaces, Materials
   (finish library and builder), Process, Projects, Why steel, Partners,
-  Instagram (off for now), Testimonials, Contact.
-- **Hero** (`Hero.tsx`): a dark kitchen pinned on screen while the visitor
-  scrolls; the scroll widens a pool of light and reveals the studio's name,
-  then the headline and buttons. Visitors who prefer reduced motion, and
-  browsers without JavaScript, see the lit scene straight away. The header
-  stays transparent until the hero has scrolled past.
+  Instagram (off for now), Testimonials, Contact. Metrics (the studio in
+  numbers, counting up as they come into view) follows Studio.
+- **Hero** (`Hero.tsx`): a short film that plays once a visit on load. A dark
+  kitchen island's three pendants switch on one after another, warm light
+  spreads over the room, and the studio's name then the headline and buttons
+  appear. A refresh or a return to the page shows the finished scene; scrolling
+  or pressing a key hurries it to the end; `FILM_LENGTH` sets its length.
+  Visitors who prefer reduced motion, and browsers without JavaScript, see the
+  lit scene straight away. Scrolling away has a parallax: the room drifts at a
+  fraction of the scroll while the words rise and fade.
+- **Header over the home hero**: the logo stays hidden while the hero shows the
+  name and fades in once the name has left the screen. The nav is dark against
+  the lit ceiling, gains a dark backing and pale text once the page moves, and
+  turns ivory when the hero has gone.
 - **Solution pages** (`src/app/services/[slug]/page.tsx`): one per entry in
-  `services.ts`. The kitchens page adds the finish builder; the wardrobes
+  `services.ts`, each with a photo gallery that opens to a full-screen viewer
+  (`Gallery.tsx`). The kitchens page adds the finish builder; the wardrobes
   page adds the wardrobe planner. On phones both keep their preview pinned
   under the header while the options scroll.
 - **Enquiry form** (`EnquiryForm.tsx`): posts to the Google Apps Script in
@@ -76,8 +85,44 @@ the enquiry form (`EnquiryForm.tsx`).
   photos don't use Vercel's image-optimisation allowance. Local files in
   `public/` are served as they are. An empty `src` shows a brushed-steel
   "photograph to come" plate.
-- **SEO**: metadata in `src/app/layout.tsx`, business structured data in
-  `src/lib/structured-data.ts`, plus `sitemap.ts` and `robots.ts`.
+- **SEO**: each page builds its title, description, canonical address and
+  link-preview tags through `pageMetadata` in `src/lib/metadata.ts` (the
+  home page's wording lives there too). Structured data for the business,
+  and for each solution page with its breadcrumb, is in
+  `src/lib/structured-data.ts`. Plus `sitemap.ts` and `robots.ts`.
+- **Link previews**: the picture shown when a page is shared is drawn by
+  `src/lib/og-card.tsx` from the `opengraph-image.tsx` files (one for the
+  home page, one per solution) and saved as a small JPEG with `sharp`, so
+  WhatsApp shows it.
+
+## Design system
+
+Tokens and classes live in `src/app/globals.css`. Keep to these rules when adding a section:
+
+- **Type:** Fraunces for headlines, Geist for reading, Geist Mono for real figures only.
+  Headlines have ranks: `.h-peak` (one or two per page), `.h-lg` / `.h-statement`,
+  `.h-md`, `.h-sm`. Text is `.lede`, body, `.note` or `.caption`; nothing below 13px.
+- **Emphasis:** `<em>` in a headline is the italic, never a paler colour.
+- **Colour:** brass fill (`.btn-primary`) means the next step and is used for nothing else.
+- **Ornament:** `.dim`, a dimension line from a shop drawing. No decorative gradients,
+  pills, boxes around content or shadows. Gradients stay only where they are light or
+  material: the hero's film and the finish renders.
+- **Spacing:** `--space-chapter` between chapters, `--space-passage` inside them.
+- **Layout:** no section label above every heading, and each section gets its own
+  arrangement, so the page doesn't repeat one template.
+
+## Kitchen finish preview
+
+`KitchenPreview.tsx` lays finishes over a real photograph, using the shade maps and
+material tiles in `public/images/kitchen-preview/`. `scripts/kitchen-preview.py`
+builds them, and explains how to run it.
+
+## Theme
+
+One fixed palette, defined in `:root` in `globals.css`: Warm Ivory `#E8D8C5` (ground),
+Soft Sand `#CBB49A` (panels), Deep Espresso `#2B211B` (ink), Bronze Brown `#825326`
+(accent), Antique Gold `#B88A52` (highlight), Charcoal Steel `#383331`, Warm Stone
+`#A99A8B` and Cream White `#F7F1E8`.
 
 ## Rules for content
 
@@ -103,6 +148,9 @@ the enquiry form (`EnquiryForm.tsx`).
 - [ ] Fill in `site.phone`, `site.email` and each studio's address, hours and phone.
 - [ ] Replace the sample testimonials (`sample: true`) with real reviews.
 - [ ] Set the range sizes in `finishRange` (`src/data/content.ts`).
+- [ ] Replace the placeholder `metrics` with real figures (`src/data/content.ts`).
+- [ ] Confirm the right to use the accessory photos in `public/images/accessories/`
+      (from the brochure and suppliers, some showing wood), or replace them.
 - [ ] Replace concept images with the studio's own photography, and fill
       the empty `src` entries in `images.ts`.
 - [ ] Publish a reviewed privacy policy in `src/app/privacy/page.tsx`.

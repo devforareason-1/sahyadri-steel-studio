@@ -2,203 +2,343 @@
 
 import { ArrowRight } from "lucide-react";
 import {
+  animate,
   motion,
+  type MotionValue,
   useMotionTemplate,
-  useReducedMotion,
+  useMotionValue,
+  useMotionValueEvent,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { images } from "@/data/images";
-import { scrollSpring } from "@/lib/motion";
 import Photo from "./Photo";
 
-// The opening scene: a kitchen in the dark. The section is taller than the
-// screen and its stage stays pinned while the visitor scrolls through it;
-// that scroll is the light switch. A pool of light spreads from the centre
-// of the counter, the studio's name surfaces in it, then the headline and
-// the way in follow. Visitors who prefer reduced motion, and pages without
-// JavaScript, get the lit scene straight away.
+// How long the lighting film runs, in seconds.
+const FILM_LENGTH = 8;
 
-// Ink for the darkness: near-black, with the faintest trace of the site's green.
-const NIGHT = "6 9 8";
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+function watchReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
 
-function Copy() {
+const FILM_NOTE = "sahyadri-film-played";
+function filmPlayed() {
+  try {
+    return sessionStorage.getItem(FILM_NOTE) !== null;
+  } catch {
+    return false;
+  }
+}
+function noteFilmPlayed() {
+  try {
+    sessionStorage.setItem(FILM_NOTE, "1");
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+const LAMP_LEFT = "24%";
+const LAMP_MIDDLE = "49.5%";
+const LAMP_RIGHT = "75%";
+const LAMP_TOP = "30%";
+
+function Subtitle() {
   return (
-    <>
-      <p className="max-w-[34ch] text-balance text-[clamp(1.05rem,1.6vw,1.3rem)] font-light leading-snug text-ivory/85">
-        Designed around the way you live. Built in steel.
-      </p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <a href="#contact" className="btn btn-light">
-          Book a design consultation
-          <ArrowRight size={16} strokeWidth={1.6} />
-        </a>
-        <a href="#projects" className="btn btn-outline-light">
-          View our work
-        </a>
-      </div>
-    </>
+    <p className="max-w-[38ch] text-[clamp(1.05rem,1.55vw,1.3rem)] leading-snug text-ivory [text-shadow:0_2px_6px_rgb(0_0_0/0.85),0_0_22px_rgb(0_0_0/0.65)]">
+      Stainless-steel kitchens, wardrobes and vanities that won&rsquo;t swell, warp or
+      rot in the monsoon.
+      <span className="mt-1.5 block text-[0.86em] text-ivory/90">
+        A women-led design studio in Shivamogga and Udupi.
+      </span>
+    </p>
+  );
+}
+
+function Actions() {
+  return (
+    <div className="relative z-10 mt-auto flex w-full max-w-[640px] flex-wrap items-center justify-center gap-3.5 pt-6 sm:gap-4 sm:pt-8">
+      <a href="#contact" className="btn btn-primary whitespace-nowrap">
+        Request Quote
+        <ArrowRight size={16} strokeWidth={1.6} />
+      </a>
+      <a
+        href="#finishes"
+        className="btn whitespace-nowrap border-ivory/35 bg-[#2b211b]/85 font-semibold text-ivory backdrop-blur-sm hover:border-ivory/70 hover:bg-[#2b211b]"
+      >
+        Try finish builder
+      </a>
+    </div>
   );
 }
 
 function Name({ className = "" }: { className?: string }) {
   return (
-    <h1 id="hero-title" className={`flex flex-col items-center leading-none ${className}`}>
-      <span className="text-[clamp(2.8rem,9vw,7.5rem)] font-light [text-shadow:0_0_60px_rgb(255_226_180/0.25)]">
-        SAHYADRI
-      </span>
-      <span aria-hidden="true" className="steel-rule my-[clamp(12px,1.6vw,22px)] w-full" />
-      <span className="text-[clamp(12px,1.35vw,17px)] font-semibold tracking-[0.62em] text-ivory [text-shadow:0_1px_2px_rgb(0_0_0/0.9),0_0_18px_rgb(0_0_0/0.75)]">
-        STEEL STUDIO
+    <h1 id="hero-title" data-hero-name className={`flex flex-col items-center leading-none ${className}`}>
+      <span className="font-serif text-[clamp(2.5rem,6.5vw,5.25rem)] font-light uppercase [text-shadow:0_4px_28px_rgb(0_0_0/0.65),0_0_60px_rgb(255_226_180/0.22)]">
+        Sahyadri
+      </span>{" "}
+      <span aria-hidden="true" className="steel-rule my-[clamp(10px,1.2vw,18px)] w-full" />
+      <span className="text-[clamp(13px,1.25vw,16px)] font-semibold uppercase tracking-[0.54em] text-ivory [text-shadow:0_2px_6px_rgb(0_0_0/0.92),0_0_20px_rgb(0_0_0/0.75)]">
+        Steel Studio
       </span>
     </h1>
   );
 }
 
-function Backdrop({ children }: { children?: React.ReactNode }) {
+function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="absolute inset-0">
-      <Photo image={images.kitchenNight} sizes="100vw" quality={70} priority />
+    <div className="absolute left-1/2 top-1/2 aspect-[3/2] w-[min(max(100vw,125svh),155vw)] -translate-x-1/2 -translate-y-1/2 max-sm:top-[52%] max-sm:w-[155vw]">
       {children}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[linear-gradient(#2b211b_1%,transparent_16%,transparent_84%,#2b211b_99%),linear-gradient(90deg,rgb(43_33_27/0.6),transparent_16%,transparent_76%,rgb(43_33_27/0.92)_93%)]"
+      />
     </div>
   );
 }
 
-// The lit scene, used as is when motion is unwelcome.
+function Kitchen({ priority = false }: { priority?: boolean }) {
+  return (
+    <div className="absolute inset-0">
+      <Photo
+        image={images.kitchenIsland}
+        sizes="(max-width: 640px) 100vw, (max-aspect-ratio: 3/2) 130vh, 100vw"
+        quality={70}
+        priority={priority}
+        loading={priority ? undefined : "eager"}
+      />
+    </div>
+  );
+}
+
+function Lamp({ left, opacity }: { left: string; opacity?: MotionValue<number> }) {
+  return (
+    <motion.div
+      data-late
+      aria-hidden="true"
+      style={{ left, top: LAMP_TOP, opacity }}
+      className="absolute aspect-square w-[34%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_176_92/0.6),transparent)] mix-blend-screen"
+    />
+  );
+}
+
+function CounterGlow({ opacity }: { opacity?: MotionValue<number> }) {
+  return (
+    <motion.div
+      data-late
+      aria-hidden="true"
+      style={{ opacity }}
+      className="absolute inset-x-0 top-[52%] h-[42%] bg-[radial-gradient(ellipse_closest-side,rgb(255_190_115/0.32),transparent)] mix-blend-screen"
+    />
+  );
+}
+
+function Scrim({ opacity }: { opacity?: MotionValue<number> }) {
+  return (
+    <motion.div
+      data-late
+      aria-hidden="true"
+      style={{ opacity }}
+      className="absolute inset-0 bg-[radial-gradient(ellipse_90%_42%_at_50%_46%,rgb(43_33_27/0.62),transparent)]"
+    />
+  );
+}
+
+// Compact hero framing below the fixed header: headline & subtitle sit cleanly
+// in the upper-middle focal area while both CTA buttons anchor near the bottom edge.
+const STAGE_LAYOUT =
+  "flex flex-col items-center justify-between px-[var(--gutter)] pt-[calc(var(--header-height)+clamp(44px,6svh,56px))] pb-[clamp(28px,4.5svh,44px)]";
+const WORDS_LAYOUT =
+  "relative my-auto flex flex-col items-center text-center";
+const COPY_LAYOUT = "mt-5 flex flex-col items-center sm:mt-6";
+
 function StillHero() {
   return (
     <section
       data-hero
       data-tone="dark"
       aria-labelledby="hero-title"
-      className="on-dark relative flex min-h-[max(640px,100svh)] items-center justify-center overflow-hidden bg-[#060908] text-ivory"
+      className={`on-dark relative min-h-[500px] overflow-hidden bg-[#2b211b] text-ivory sm:h-[clamp(520px,68svh,640px)] ${STAGE_LAYOUT}`}
     >
-      <Backdrop>
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `radial-gradient(ellipse 90vmax 60vmax at 50% 50%, rgb(${NIGHT} / .15), rgb(${NIGHT} / .55) 55%, rgb(${NIGHT} / .85))`,
-          }}
-        />
-      </Backdrop>
-      <div className="relative flex flex-col items-center px-[var(--gutter)] text-center">
+      <Frame>
+        <Kitchen priority />
+        <Lamp left={LAMP_LEFT} />
+        <Lamp left={LAMP_MIDDLE} />
+        <Lamp left={LAMP_RIGHT} />
+        <CounterGlow />
+      </Frame>
+      <Scrim />
+      <div className={WORDS_LAYOUT}>
         <Name className="tracking-[0.2em]" />
-        <div className="mt-12 flex flex-col items-center">
-          <Copy />
+        <div className={COPY_LAYOUT}>
+          <Subtitle />
         </div>
       </div>
+      <Actions />
     </section>
   );
 }
 
 export default function Hero() {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const p = useSpring(scrollYProgress, scrollSpring);
+  const reduce = useSyncExternalStore(
+    watchReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false
+  );
+  const stage = useRef<HTMLDivElement>(null);
+  const hurryRef = useRef<(() => void) | null>(null);
+  const p = useMotionValue(0);
 
-  // The light: a pool that widens from a glint on the counter to the whole
-  // room. Underneath, the room in shadow; inside the pool, the same
-  // photograph lit and warm. Two layers keep the light always brighter than
-  // the dark, whatever the photograph.
-  const radius = useTransform(p, [0, 0.7], [4, 120]);
-  const pool = useMotionTemplate`radial-gradient(ellipse ${radius}vmax calc(${radius}vmax * 0.62) at 50% 52%, #000 0%, #000 35%, transparent 100%)`;
-  const glow = useTransform(p, [0.04, 0.4], [0, 1]);
-  const photoScale = useTransform(p, [0, 1], [1.08, 1]);
+  useEffect(() => {
+    const photo = stage.current?.querySelector<HTMLImageElement>("[data-lit] img");
+    if (reduce || !stage.current) {
+      p.set(1);
+      return;
+    }
+    if (filmPlayed() || window.scrollY > 0) {
+      noteFilmPlayed();
+      p.set(1);
+      delete document.documentElement.dataset.filmSeen;
+      return;
+    }
 
-  // The name surfaces in the light, letters drawing together as it sharpens,
-  // then lifts to make room for the headline.
-  const nameOpacity = useTransform(p, [0.12, 0.42], [0, 1]);
-  const nameSpacing = useTransform(p, [0.12, 0.5], [0.6, 0.2]);
+    let film: ReturnType<typeof animate> | undefined;
+    let waiting: ReturnType<typeof setTimeout> | undefined;
+    const roll = () => {
+      if (film) return;
+      clearTimeout(waiting);
+      film = animate(p, 1, { duration: FILM_LENGTH, ease: "linear" });
+    };
+    const hurry = () => {
+      film?.stop();
+      clearTimeout(waiting);
+      film = animate(p, 1, { duration: 0.5, ease: "easeOut" });
+    };
+
+    hurryRef.current = hurry;
+    if (!photo || photo.complete) roll();
+    else {
+      photo.addEventListener("load", roll, { once: true });
+      waiting = setTimeout(roll, 1800);
+    }
+    window.addEventListener("scroll", hurry, { once: true, passive: true });
+    window.addEventListener("keydown", hurry, { once: true });
+
+    return () => {
+      hurryRef.current = null;
+      film?.stop();
+      clearTimeout(waiting);
+      photo?.removeEventListener("load", roll);
+      window.removeEventListener("scroll", hurry);
+      window.removeEventListener("keydown", hurry);
+    };
+  }, [p, reduce]);
+
+  useMotionValueEvent(p, "change", (v) => {
+    if (v > 0) noteFilmPlayed();
+  });
+
+  const middleOn = useTransform(p, [0.02, 0.12], [0, 1]);
+  const sidesOn = useTransform(p, [0.1, 0.2], [0, 1]);
+  const middleReach = useTransform(p, [0.02, 0.42], [0, 110]);
+  const sidesReach = useTransform(p, [0.1, 0.45], [0, 110]);
+  const pools = useMotionTemplate`radial-gradient(ellipse ${middleReach}% calc(${middleReach}% * 1.55) at ${LAMP_MIDDLE} ${LAMP_TOP}, #000 0%, #000 35%, transparent 100%), radial-gradient(ellipse ${sidesReach}% calc(${sidesReach}% * 1.55) at ${LAMP_LEFT} ${LAMP_TOP}, #000 0%, #000 35%, transparent 100%), radial-gradient(ellipse ${sidesReach}% calc(${sidesReach}% * 1.55) at ${LAMP_RIGHT} ${LAMP_TOP}, #000 0%, #000 35%, transparent 100%)`;
+  const counterOn = useTransform(p, [0.08, 0.35], [0, 1]);
+  const scrimOn = useTransform(p, [0.1, 0.3], [0, 1]);
+  const photoScale = useTransform(p, [0, 1], [1.06, 1]);
+
+  const nameSpacing = useTransform(p, [0.08, 0.32], [0.55, 0.2]);
   const nameLetters = useMotionTemplate`${nameSpacing}em`;
-  const nameBlur = useTransform(p, [0.12, 0.45], [12, 0]);
+  const nameBlur = useTransform(p, [0.08, 0.3], [10, 0]);
   const nameFilter = useMotionTemplate`blur(${nameBlur}px)`;
-  const nameY = useTransform(p, [0.5, 0.8], ["0vh", "-9vh"]);
+  const nameOpacity = useTransform(p, [0.08, 0.28], [0, 1]);
 
-  const copyOpacity = useTransform(p, [0.58, 0.82], [0, 1]);
-  const copyY = useTransform(p, [0.58, 0.82], [28, 0]);
-  // Out of the tab order until it can be seen.
-  const copyVisibility = useTransform(p, (v) => (v > 0.5 ? "visible" : "hidden"));
-
-  const cueOpacity = useTransform(p, [0, 0.1], [1, 0]);
+  const { scrollY } = useScroll();
+  const photoY = useTransform(scrollY, (v) => v * 0.28);
+  const wordsLeave = useTransform(scrollY, [0, 360], [1, 0]);
+  const wordsY = useTransform(scrollY, (v) => v * -0.1);
+  const skipVisibility = useTransform(p, (v) => (v < 0.95 ? "visible" : "hidden"));
 
   if (reduce) return <StillHero />;
 
   return (
     <section
-      ref={ref}
       data-hero
       data-tone="dark"
       aria-labelledby="hero-title"
-      className="hero-scene on-dark relative h-[230svh] bg-[#060908] text-ivory"
+      className="hero-scene on-dark relative bg-[#2b211b] text-ivory"
     >
-      <noscript>
-        <style>{`.hero-scene{height:auto!important}.hero-scene [data-lit]{mask-image:none!important;-webkit-mask-image:none!important}.hero-scene [data-late]{opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important}`}</style>
-      </noscript>
+      <div
+        ref={stage}
+        data-hero-stage
+        className={`relative min-h-[500px] overflow-hidden sm:h-[clamp(520px,68svh,640px)] ${STAGE_LAYOUT}`}
+      >
+        <motion.div style={{ scale: photoScale, y: photoY }} className="absolute inset-0">
+          <Frame>
+            <div className="absolute inset-0 brightness-[0.4]">
+              <Kitchen />
+            </div>
+            <div aria-hidden="true" className="absolute inset-0 bg-[rgb(43_33_27/0.88)]" />
 
-      <div className="sticky top-0 flex h-[100svh] min-h-[560px] items-center justify-center overflow-hidden">
-        <motion.div style={{ scale: photoScale }} className="absolute inset-0">
-          {/* The room in shadow: the photograph, nearly lost in the dark. */}
-          <div className="absolute inset-0 brightness-[0.4]">
-            <Backdrop />
-          </div>
-          <div aria-hidden="true" className="absolute inset-0 bg-[rgb(6_9_8/0.85)]" />
+            <motion.div
+              data-lit
+              style={{ maskImage: pools, WebkitMaskImage: pools }}
+              className="absolute inset-0 brightness-[1.04] saturate-[1.1] sepia-[0.24]"
+            >
+              <Kitchen priority />
+              <div aria-hidden="true" className="absolute inset-0 bg-[rgb(255_160_80/0.12)] mix-blend-soft-light" />
+            </motion.div>
 
-          {/* The room in light, seen only inside the widening pool. */}
-          <motion.div
-            data-lit
-            style={{ maskImage: pool, WebkitMaskImage: pool }}
-            className="absolute inset-0 brightness-[1.3]"
-          >
-            <Backdrop />
-          </motion.div>
+            <Lamp left={LAMP_MIDDLE} opacity={middleOn} />
+            <Lamp left={LAMP_LEFT} opacity={sidesOn} />
+            <Lamp left={LAMP_RIGHT} opacity={sidesOn} />
+            <CounterGlow opacity={counterOn} />
+          </Frame>
         </motion.div>
 
-        {/* Warm light falling on the counter. */}
-        <motion.div
-          aria-hidden="true"
-          style={{ opacity: glow }}
-          className="absolute inset-0 bg-[radial-gradient(ellipse_60vmax_34vmax_at_50%_52%,rgb(255_214_160/0.14),transparent_70%)] mix-blend-screen"
-        />
-        {/* A soft vignette holds the edges in shadow. */}
+        <Scrim opacity={scrimOn} />
+
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_80vmax_55vmax_at_50%_50%,transparent_40%,rgb(6_9_8/0.75)_100%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_80vmax_55vmax_at_50%_50%,transparent_55%,rgb(43_33_27/0.6)_100%)]"
         />
 
-        <div className="relative flex flex-col items-center px-[var(--gutter)] text-center">
+        <motion.div
+          data-late
+          style={{ opacity: wordsLeave, y: wordsY }}
+          className={WORDS_LAYOUT}
+        >
           <motion.div
             data-late
-            style={{ opacity: nameOpacity, letterSpacing: nameLetters, filter: nameFilter, y: nameY }}
+            style={{ opacity: nameOpacity, letterSpacing: nameLetters, filter: nameFilter }}
           >
             <Name />
           </motion.div>
+          <div className={COPY_LAYOUT}>
+            <Subtitle />
+          </div>
+        </motion.div>
 
-          <motion.div
-            data-late
-            style={{ opacity: copyOpacity, y: copyY, visibility: copyVisibility }}
-            className="absolute top-full mt-2 flex w-[min(92vw,640px)] flex-col items-center"
-          >
-            <Copy />
-          </motion.div>
-        </div>
-
-        <motion.p
-          aria-hidden="true"
-          style={{ opacity: cueOpacity }}
-          className="absolute bottom-10 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/60"
+        <motion.div
+          data-late
+          style={{ opacity: wordsLeave }}
+          className="relative z-10 mt-auto flex w-full justify-center"
         >
-          Scroll to switch on the lights
-          <span className="relative block h-10 w-px overflow-hidden bg-ivory/20">
-            <span className="scroll-cue absolute inset-0 bg-ivory" />
-          </span>
-        </motion.p>
+          <Actions />
+        </motion.div>
 
-        <p className="absolute bottom-6 right-[var(--gutter)] hidden font-mono text-[11px] tracking-[0.04em] text-ivory/45 lg:block">
-          Concept visual
-        </p>
+        <motion.button
+          type="button"
+          onClick={() => hurryRef.current?.()}
+          style={{ visibility: skipVisibility }}
+          className="hero-skip absolute right-[var(--gutter)] top-[calc(var(--header-height)+10px)] inline-flex min-h-11 items-center text-[13px] text-ivory/85 underline underline-offset-4 hover:text-ivory"
+        >
+          Skip intro
+        </motion.button>
       </div>
     </section>
   );

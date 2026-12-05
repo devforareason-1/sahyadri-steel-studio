@@ -2,258 +2,220 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import {
   projectCategories,
   projects,
   type Project,
   type ProjectCategory,
 } from "@/data/projects";
+import { site } from "@/data/site";
+import InstagramIcon from "./InstagramIcon";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 
 const filterLabels: Record<ProjectCategory | "All", string> = {
-  All: "All",
+  All: "All spaces",
   Kitchens: "Kitchens",
   Wardrobes: "Wardrobes",
   Vanities: "Vanities",
   "Full home": "Full home",
 };
 
-// Editorial rhythm for the full set: a wide/narrow pair, a row of three,
-// then one panoramic image. Filtered views fall back to an even grid.
 const layout = [
-  { span: "lg:col-span-7", aspect: "aspect-[4/3]" },
-  { span: "lg:col-span-5", aspect: "aspect-[4/3] lg:aspect-auto lg:h-full" },
-  { span: "lg:col-span-4", aspect: "aspect-[4/5]" },
-  { span: "lg:col-span-4", aspect: "aspect-[4/5]" },
-  { span: "lg:col-span-4", aspect: "aspect-[4/5]" },
-  { span: "lg:col-span-12", aspect: "aspect-[4/3] sm:aspect-[21/9]" },
+  { span: "lg:col-span-6", aspect: "aspect-[4/3]" },
+  { span: "lg:col-span-6", aspect: "aspect-[4/3]" },
 ];
 
-// What goes into each kind of space, listed beside a lone concept so the
-// filtered view reads as a brief rather than an empty row.
-const includes: Record<ProjectCategory, string[]> = {
-  Kitchens: [
-    "Stainless-steel carcasses and shutters",
-    "An accessory plan, drawer by drawer",
-    "Soft-close drawer and hinge systems",
-    "Worktop and backsplash from our stone range",
-  ],
-  Wardrobes: [
-    "Glass shutters in slim steel frames",
-    "Lit shelves and hanging, bay by bay",
-    "Sliding or hinged systems, soft-close",
-    "Steel carcass, so no wood to swell or warp",
-  ],
-  Vanities: [
-    "Moisture-proof steel carcass",
-    "Stone or marble-effect counter",
-    "Soft-close drawers sized to what you store",
-    "Mirror and lighting planned in",
-  ],
-  "Full home": [
-    "Kitchen, wardrobes, vanities and living units",
-    "One palette of finishes, room to room",
-    "A single team from first visit to handover",
-    "Steel and glass throughout, no wood",
-  ],
-};
-
-// A filtered view sizes its cards so every row is full: one concept sits
-// beside its notes, two share a row, three or more run in threes.
-function filteredSlot(count: number) {
+function slotFor(index: number, count: number) {
   if (count === 1) return { span: "lg:col-span-7", aspect: "aspect-[4/3]" };
-  if (count === 2) return { span: "lg:col-span-6", aspect: "aspect-[4/3]" };
-  return { span: "lg:col-span-4", aspect: "aspect-[4/5]" };
+  if (count === 3) return { span: "lg:col-span-4", aspect: "aspect-[4/3]" };
+  return layout[index % 2];
 }
 
-function ConceptTag({ project }: { project: Project }) {
-  if (project.completed) return null;
-  return (
-    <span className="absolute left-4 top-4 bg-graphite/70 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.18em] text-ivory backdrop-blur-sm">
-      Concept
-    </span>
-  );
-}
-
-export default function Projects() {
-  const [filter, setFilter] = useState<ProjectCategory | "All">("All");
-  const [active, setActive] = useState<number | null>(null);
+export default function Projects({ standalone = false }: { standalone?: boolean }) {
+  const [catFilter, setCatFilter] = useState<ProjectCategory | "All">("All");
+  const [active, setActive] = useState<Project | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
   const visible =
-    filter === "All" ? projects : projects.filter((p) => p.category === filter);
-  const current = active === null ? null : visible[active];
+    catFilter === "All"
+      ? projects
+      : projects.filter((p) => p.category === catFilter);
+
+  const displayItems = standalone ? visible : visible.slice(0, 4);
 
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
-    if (active !== null && !d.open) d.showModal();
-    if (active === null && d.open) d.close();
+    if (active && !d.open) d.showModal();
+    if (!active && d.open) d.close();
   }, [active]);
 
-  const step = (dir: 1 | -1) =>
-    setActive((i) =>
-      i === null ? i : (i + dir + visible.length) % visible.length
-    );
+  const step = (dir: 1 | -1) => {
+    if (!active || displayItems.length === 0) return;
+    const idx = displayItems.findIndex((p) => p.slug === active.slug);
+    if (idx === -1) return;
+    setActive(displayItems[(idx + dir + displayItems.length) % displayItems.length]);
+  };
+
+  const activeIndex = active
+    ? displayItems.findIndex((p) => p.slug === active.slug)
+    : -1;
+  const quoteHref = standalone ? "/contact" : "/#contact";
 
   return (
     <section
       id="projects"
       data-tone="dark"
       aria-labelledby="projects-title"
-      className="section on-dark bg-graphite text-ivory"
+      className={`section on-dark bg-graphite text-ivory ${
+        standalone ? "pt-[calc(var(--header-height)+var(--space-passage))]" : ""
+      }`}
     >
       <div className="shell">
         <SectionHeading
           dark
           id="projects-title"
-          eyebrow="Selected work"
-          aside="Concept visuals"
+          as={standalone ? "h1" : "h2"}
           title={
             <>
-              Spaces worth <em>coming home to.</em>
+              Design directions to <em>make your own.</em>
             </>
           }
-          intro="A curated set of concept visuals that show the direction of our work: steel kitchens organised drawer by drawer, glass wardrobes and vanities made for wet rooms."
+          intro={
+            standalone
+              ? "Illustrative architectural layouts and finish studies—each customisable to your room dimensions, storage habits, and chosen RAL or glass palette. Verified client installation photographs from Shivamogga and Udupi homes are added here as site shoots are completed."
+              : "Illustrative layout directions showing steel, lacquer, and glass proportions ready to adapt drawer by drawer to your home."
+          }
         />
 
-        <Reveal className="mt-10 flex flex-wrap items-center justify-between gap-6 border-y border-ivory/15 py-4">
-          <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-x-6 gap-y-2">
+        <Reveal className="mt-10 flex flex-wrap items-center justify-between gap-4 border-b border-ivory/15 pb-5 lg:mt-12">
+          <div
+            role="group"
+            aria-label="Filter by space type"
+            className="flex flex-wrap gap-x-5 gap-y-2"
+          >
             {(["All", ...projectCategories] as const).map((cat) => (
               <button
                 key={cat}
                 type="button"
-                aria-pressed={filter === cat}
-                onClick={() => setFilter(cat)}
-                className={`nav-link inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-[0.12em] transition-colors lg:min-h-0 ${
-                  filter === cat
+                aria-pressed={catFilter === cat}
+                onClick={() => setCatFilter(cat)}
+                className={`nav-link inline-flex min-h-11 min-w-11 items-center text-[15px] transition-colors lg:min-h-0 ${
+                  catFilter === cat
                     ? "text-ivory"
-                    : "text-ivory/55 hover:text-ivory"
+                    : "text-ivory/60 hover:text-ivory"
                 }`}
               >
                 {filterLabels[cat]}
               </button>
             ))}
           </div>
-          <p className="text-[12px] text-ivory/55" aria-live="polite">
-            {visible.length} {visible.length === 1 ? "concept" : "concepts"}
+
+          <p className="text-[13px] text-ivory/65" aria-live="polite">
+            {standalone
+              ? `${displayItems.length} ${displayItems.length === 1 ? "direction" : "directions"} · Illustrative imagery`
+              : `${displayItems.length} featured · ${projects.length} directions`}
           </p>
         </Reveal>
 
-        <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-12">
-          {visible.map((project, i) => {
-            const slot =
-              filter === "All"
-                ? layout[i % layout.length]
-                : filteredSlot(visible.length);
-            const wide = slot.span === "lg:col-span-12";
+        <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
+          {displayItems.map((project, i) => {
+            const slot = slotFor(i, displayItems.length);
             return (
-              <li
-                key={project.slug}
-                className={`${slot.span} ${wide ? "sm:col-span-2" : ""} flex flex-col`}
-              >
+              <li key={project.slug} className={`${slot.span} flex flex-col`}>
                 <Reveal variant="media" className="flex flex-1 flex-col">
-                <button
-                  type="button"
-                  onClick={() => setActive(i)}
-                  className="group flex flex-1 flex-col text-left"
-                  aria-label={`View ${project.title}, ${project.label}`}
-                >
-                  <span className={`media media-zoom block w-full bg-graphite-soft ${slot.aspect} lg:flex-1`}>
-                    <Photo
-                      image={project.image}
-                      sizes={
-                        wide
-                          ? "100vw"
-                          : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 40vw"
-                      }
-                    />
-                    <ConceptTag project={project} />
-                    <span className="absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center bg-ivory text-graphite opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
-                      <Maximize2 size={16} strokeWidth={1.5} />
+                  <button
+                    type="button"
+                    onClick={() => setActive(project)}
+                    className="group flex flex-1 flex-col border-b border-ivory/12 pb-6 text-left transition-colors duration-200 hover:border-champagne/45"
+                  >
+                    <span className="sr-only">Inspect options for </span>
+                    <span
+                      className={`media media-zoom block w-full border border-ivory/15 bg-graphite-soft transition-colors duration-200 group-hover:border-champagne/60 ${slot.aspect}`}
+                    >
+                      <Photo
+                        image={project.image}
+                        sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 44vw"
+                      />
                     </span>
-                  </span>
-                  <span className="mt-5 grid grid-cols-[2.2rem_1fr] items-baseline border-t border-ivory/15 pt-4">
-                    <span className="font-mono text-[12px] text-champagne">
-                      {String(i + 1).padStart(2, "0")}
+
+                    <span className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] uppercase tracking-[0.08em] text-champagne">
+                      <span>{project.label}</span>
+                      <span className="text-ivory/40">·</span>
+                      <span className="text-ivory/75">{project.spaceType}</span>
                     </span>
-                    <span className="flex flex-col gap-1.5">
-                      <span className="display text-[1.6rem] leading-tight transition-colors duration-500 group-hover:text-champagne">
-                        {project.title}
-                      </span>
-                      <span className="text-[11px] uppercase tracking-[0.18em] text-ivory/50">
-                        {project.label}
-                      </span>
+
+                    <span className="display h-md mt-2 flex items-baseline justify-between gap-4 leading-tight transition-colors duration-200 group-hover:text-champagne">
+                      <span>{project.title}</span>
+                      <ArrowUpRight
+                        size={18}
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                        className="shrink-0 text-ivory/50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-champagne"
+                      />
                     </span>
-                  </span>
-                </button>
+
+                    <span className="mt-2.5 text-[14px] leading-6 text-ivory/78">
+                      {project.summary}
+                    </span>
+                  </button>
                 </Reveal>
               </li>
             );
           })}
-          {filter !== "All" && visible.length === 1 && (
-            <li className="border-t border-ivory/15 pt-8 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-              <Reveal className="flex h-full flex-col gap-10 lg:pb-[5.25rem]">
-                <div>
-                  <p className="eyebrow">{visible[0].label}</p>
-                  <p className="display mt-5 text-[clamp(1.8rem,2.6vw,2.4rem)] leading-[1.1]">
-                    {visible[0].title}
-                  </p>
-                  <p className="mt-4 max-w-[440px] text-pretty text-[15px] leading-7 text-ivory/75">
-                    {visible[0].description}
-                  </p>
-                </div>
-
-                <div className="lg:my-auto">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ivory/50">
-                    What goes into it
-                  </p>
-                  <ul className="mt-3 border-t border-ivory/15">
-                    {includes[visible[0].category].map((item, n) => (
-                      <li
-                        key={item}
-                        className="grid grid-cols-[2.2rem_1fr] items-baseline border-b border-ivory/15 py-3 text-[14px] text-ivory/85"
-                      >
-                        <span className="font-mono text-[11px] text-champagne">
-                          {String(n + 1).padStart(2, "0")}
-                        </span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <Link
-                    href="/#contact"
-                    className="inline-flex items-center gap-2 border-b border-ivory/40 pb-1 text-[14px] text-ivory transition-colors hover:border-champagne hover:text-champagne"
-                  >
-                    Discuss a project like this
-                    <ArrowUpRight size={15} strokeWidth={1.5} />
-                  </Link>
-                  <p className="mt-4 max-w-[440px] text-pretty text-[12px] leading-5 text-ivory/50">
-                    Further concepts, and photographs of our own completed
-                    work, will follow here.
-                  </p>
-                </div>
-              </Reveal>
-            </li>
-          )}
         </ul>
 
-        <p className="mt-12 max-w-[640px] text-[12px] leading-6 text-ivory/50">
-          Concept visuals for illustration and inspiration. They are not
-          completed Sahyadri Steel Studio projects. Our own project photography
-          will be added here soon.
-        </p>
+        {standalone && (
+          <Reveal className="mt-16 border-t border-ivory/15 pt-10">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div className="max-w-[620px]">
+                <p className="text-[13px] uppercase tracking-[0.12em] text-champagne">
+                  Completed installations archive
+                </p>
+                <h2 className="display h-md mt-2 text-ivory">
+                  Real Shivamogga &amp; Udupi handovers <em>coming to this space.</em>
+                </h2>
+                <p className="mt-3 text-[15px] leading-7 text-ivory/75">
+                  The layouts above show illustrative finish and hardware studies. Verified homeowner installation photographs are added here as studio shoots complete; recent on-site floor and hardware clips can be viewed on our Instagram feed.
+                </p>
+              </div>
+              <a
+                href={site.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline-light shrink-0 self-start"
+              >
+                <InstagramIcon size={16} />
+                View {site.instagramHandle}
+              </a>
+            </div>
+          </Reveal>
+        )}
+
+        <Reveal className="mt-16 flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t border-ivory/15 pt-10">
+          <p className="display h-md max-w-[22ch]">
+            Seen a direction <em>you like?</em>
+          </p>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-5">
+            <Link href={quoteHref} className="btn btn-primary self-start">
+              Request a Quote
+              <ArrowRight size={16} strokeWidth={1.6} />
+            </Link>
+            {!standalone && (
+              <Link href="/projects" className="link-line">
+                Explore all design directions
+              </Link>
+            )}
+          </div>
+        </Reveal>
       </div>
 
       <dialog
         ref={dialog}
-        aria-label={current ? current.title : "Project viewer"}
+        aria-label={active ? active.title : "Design direction viewer"}
         onClose={() => setActive(null)}
         onClick={(e) => {
           if (e.target === e.currentTarget) setActive(null);
@@ -264,16 +226,17 @@ export default function Projects() {
         }}
         className="on-dark m-auto h-full max-h-none w-full max-w-none bg-transparent p-0 text-ivory backdrop:bg-graphite/95"
       >
-        {current && (
-          <div className="flex h-full flex-col p-4 sm:p-8">
+        {active && (
+          <div className="flex h-full flex-col overflow-y-auto p-4 sm:p-8">
             <div className="flex items-center justify-between gap-4">
-              <p className="text-[12px] uppercase tracking-[0.2em] text-ivory/60">
-                {String(active! + 1).padStart(2, "0")} / {String(visible.length).padStart(2, "0")}
+              <p className="text-[13px] uppercase tracking-[0.16em] text-ivory/65">
+                {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                {String(displayItems.length).padStart(2, "0")} · {active.label}
               </p>
               <button
                 type="button"
                 onClick={() => setActive(null)}
-                aria-label="Close project viewer"
+                aria-label="Close design direction viewer"
                 autoFocus
                 className="flex h-11 w-11 items-center justify-center border border-ivory/30 transition-colors hover:bg-ivory hover:text-graphite"
               >
@@ -281,49 +244,84 @@ export default function Projects() {
               </button>
             </div>
 
-            <div className="relative mt-4 min-h-0 flex-1">
-              <div className="media absolute inset-0 bg-graphite-soft">
+            <div className="mt-6 grid flex-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="relative aspect-[4/3] w-full bg-graphite-soft lg:col-span-7 lg:h-full lg:max-h-[72vh] lg:aspect-auto">
                 <Photo
-                  key={current.slug}
-                  image={current.image}
-                  sizes="100vw"
+                  key={active.slug}
+                  image={active.image}
+                  sizes="(min-width: 1024px) 58vw, 94vw"
                   fit="contain"
+                  loading="eager"
                   className="fade-up"
                 />
               </div>
-            </div>
 
-            <div className="mt-5 grid items-end gap-5 sm:grid-cols-[1fr_auto]">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-champagne">
-                  {current.label}
-                  {!current.completed && " · Concept visual"}
-                </p>
-                <h3 className="display mt-2 text-3xl sm:text-4xl">{current.title}</h3>
-                <p className="mt-2 max-w-[620px] text-sm leading-6 text-ivory/70">
-                  {current.description}
-                </p>
-              </div>
-              {visible.length > 1 && (
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => step(-1)}
-                    aria-label="Previous project"
-                    className="flex h-12 w-12 items-center justify-center border border-ivory/30 transition-colors hover:bg-ivory hover:text-graphite"
-                  >
-                    <ArrowLeft size={18} strokeWidth={1.5} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => step(1)}
-                    aria-label="Next project"
-                    className="flex h-12 w-12 items-center justify-center border border-ivory/30 transition-colors hover:bg-ivory hover:text-graphite"
-                  >
-                    <ArrowRight size={18} strokeWidth={1.5} />
-                  </button>
+              <div className="flex flex-col justify-between gap-6 lg:col-span-5">
+                <div>
+                  <p className="text-[13px] uppercase tracking-[0.16em] text-champagne">
+                    {active.category} · Illustrative study
+                  </p>
+                  <h3 className="display mt-2 text-3xl sm:text-4xl">
+                    {active.title}
+                  </h3>
+                  <p className="mt-3 text-[15px] leading-7 text-ivory/80">
+                    {active.description}
+                  </p>
+
+                  <dl className="mt-6 border-t border-ivory/15">
+                    <div className="grid gap-1 border-b border-ivory/15 py-3.5 sm:grid-cols-[8.5rem_1fr]">
+                      <dt className="text-[13px] text-ivory/60">Focus</dt>
+                      <dd className="text-[14px] text-ivory">{active.spaceType}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="mt-6">
+                    <p className="text-[13px] uppercase tracking-[0.1em] text-ivory/60">
+                      Configurable options
+                    </p>
+                    <ul className="mt-2.5 space-y-1.5 text-[14px] text-ivory/85">
+                      {active.options.map((opt) => (
+                        <li key={opt} className="flex items-start gap-2.5">
+                          <span className="mt-2 h-1 w-1 shrink-0 bg-champagne" />
+                          {opt}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-              )}
+
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ivory/15 pt-5">
+                  <Link
+                    href={quoteHref}
+                    onClick={() => setActive(null)}
+                    className="btn btn-primary btn-sm"
+                  >
+                    Customise this direction
+                    <ArrowRight size={15} strokeWidth={1.6} />
+                  </Link>
+
+                  {displayItems.length > 1 && (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => step(-1)}
+                        aria-label="Previous direction"
+                        className="flex h-11 w-11 items-center justify-center border border-ivory/30 transition-colors hover:bg-ivory hover:text-graphite"
+                      >
+                        <ArrowLeft size={17} strokeWidth={1.5} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => step(1)}
+                        aria-label="Next direction"
+                        className="flex h-11 w-11 items-center justify-center border border-ivory/30 transition-colors hover:bg-ivory hover:text-graphite"
+                      >
+                        <ArrowRight size={17} strokeWidth={1.5} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         )}
