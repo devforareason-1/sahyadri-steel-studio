@@ -79,7 +79,7 @@ export default function Footer() {
             <Column title="Studios">
               {locations.map((loc) => (
                 <div key={loc.slug}>
-                  <Link href="/contact#studios-map" className={`text-ivory ${linkClass}`}>
+                  <Link href={`/studios/${loc.slug}`} className={`text-ivory ${linkClass}`}>
                     {loc.city}
                   </Link>
                   {loc.address && <p className="mt-1 text-[13px] leading-5 text-ivory/65">{loc.address}</p>}

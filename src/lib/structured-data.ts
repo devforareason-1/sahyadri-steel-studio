@@ -1,4 +1,7 @@
-import { locations, site } from "@/data/site";
+import { locations, site, type StudioLocation } from "@/data/site";
+
+// A key only when its value is filled in data/site.ts.
+const optional = (key: string, value: string) => (value ? { [key]: value } : {});
 
 // schema.org takes one number per telephone; data/site.ts may list several
 // separated by "/", so the first is used.
@@ -20,8 +23,6 @@ function geo(coordinates: string) {
 // are included only once they are filled in data/site.ts.
 export function businessJsonLd(description: string) {
   const url = `${site.url}/`;
-  const optional = (key: string, value: string) => (value ? { [key]: value } : {});
-
   return {
     "@context": "https://schema.org",
     "@type": "HomeAndConstructionBusiness",
@@ -35,29 +36,43 @@ export function businessJsonLd(description: string) {
     ...optional("email", site.email),
     sameAs: [site.instagram],
     areaServed: locations.map((loc) => loc.city),
-    department: locations.map((loc) => ({
-      "@type": "HomeAndConstructionBusiness",
-      "@id": `${url}#studio-${loc.slug}`,
-      name: `${site.name}, ${loc.city}`,
-      url: `${url}#contact`,
-      address: {
-        "@type": "PostalAddress",
-        ...optional("streetAddress", loc.address),
-        addressLocality: loc.city,
-        addressRegion: loc.region,
-        addressCountry: "IN",
-      },
-      ...optional("telephone", primaryPhone(loc.phone || site.phone)),
-      ...optional("openingHours", loc.schemaHours),
-      ...optional("hasMap", loc.mapUrl),
-      ...geo(loc.coordinates),
-    })),
+    department: locations.map((loc) => studioJsonLd(loc)),
+  };
+}
+
+// One studio as a local business: used inside the business above and,
+// with a context and parent, on the studio's own page (/studios/[slug]).
+export function studioJsonLd(loc: StudioLocation, standalone = false) {
+  const home = `${site.url}/`;
+  return {
+    ...(standalone && { "@context": "https://schema.org" }),
+    "@type": "HomeAndConstructionBusiness",
+    "@id": `${home}#studio-${loc.slug}`,
+    name: `${site.name}, ${loc.city}`,
+    url: `${site.url}/studios/${loc.slug}`,
+    ...(standalone && { parentOrganization: { "@id": `${home}#business` } }),
+    address: {
+      "@type": "PostalAddress",
+      ...optional("streetAddress", loc.address),
+      addressLocality: loc.city,
+      addressRegion: loc.region,
+      addressCountry: "IN",
+    },
+    ...optional("telephone", primaryPhone(loc.phone || site.phone)),
+    ...optional("openingHours", loc.schemaHours),
+    ...optional("hasMap", loc.mapUrl),
+    ...geo(loc.coordinates),
   };
 }
 
 // A solution page: the service the studio offers, and where the page sits
 // in the site, so a search result can show "Home › Vanity Units".
-export function serviceJsonLd(service: { slug: string; title: string; searchDescription: string }) {
+export function serviceJsonLd(service: {
+  slug: string;
+  title: string;
+  searchDescription: string;
+  faqs: { question: string; answer: string }[];
+}) {
   const home = `${site.url}/`;
   const url = `${site.url}/services/${service.slug}`;
 
@@ -80,6 +95,20 @@ export function serviceJsonLd(service: { slug: string; title: string; searchDesc
           { "@type": "ListItem", position: 2, name: service.title, item: url },
         ],
       },
+      // The questions shown in the page's FAQ, word for word.
+      ...(service.faqs.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${url}#faq`,
+              mainEntity: service.faqs.map((faq) => ({
+                "@type": "Question",
+                name: faq.question,
+                acceptedAnswer: { "@type": "Answer", text: faq.answer },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 }
