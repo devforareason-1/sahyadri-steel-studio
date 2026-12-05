@@ -60,10 +60,11 @@ export const metadata: Metadata = {
     description: homeDescription,
     images: [defaultOgImage.url],
   },
-  // Only the live production site is indexed. Previews and local builds stay
+  // Only the live production site is indexed. `npm run deploy` sets
+  // SITE_INDEXABLE (scripts/cloudflare.mjs); previews and local builds stay
   // hidden from search engines, so this can't be forgotten at launch.
   robots:
-    process.env.VERCEL_ENV === "production"
+    process.env.SITE_INDEXABLE === "true"
       ? { index: true, follow: true }
       : { index: false, follow: false },
 };

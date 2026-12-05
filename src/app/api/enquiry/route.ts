@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { isValidEmail, isValidPhone, normalisePhone } from "@/lib/enquiry";
 import { locations } from "@/data/site";
 
@@ -10,17 +11,32 @@ export const dynamic = "force-dynamic";
 
 // The Google Apps Script that writes enquiries to the sheet. It lives here,
 // not in data/site.ts, because site.ts is bundled into the browser and anyone
-// holding this URL can post to the sheet directly. Set FORM_ENDPOINT in
-// Vercel; the fallback keeps the form working until then.
+// holding this URL can post to the sheet directly. Set FORM_ENDPOINT as a
+// secret on the Cloudflare Worker; the fallback keeps the form working until then.
 const FALLBACK_FORM_ENDPOINT =
   "https://script.google.com/macros/s/AKfycbwICyZcW_1KM8eMQ0oS_SZ2c1VsYBxZPXVId6-vXBFKa2A-p5nb90Z_Pl2MEy5fU3Wz/exec";
 const formEndpoint = () => process.env.FORM_ENDPOINT?.trim() || FALLBACK_FORM_ENDPOINT;
 
+// Spam limit. On Cloudflare the ENQUIRY_LIMITER binding (wrangler.jsonc)
+// counts across the network. Without it (`next dev`), an in-memory count
+// stands in, which only sees one process.
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
 const hits = new Map<string, number[]>();
 
-function limited(ip: string) {
+type RateLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> };
+
+async function limited(ip: string) {
+  try {
+    const limiter = (getCloudflareContext().env as { ENQUIRY_LIMITER?: RateLimiter }).ENQUIRY_LIMITER;
+    if (limiter) return !(await limiter.limit({ key: ip })).success;
+  } catch {
+    // Not running on Cloudflare: fall through to the in-memory count.
+  }
+  return limitedInMemory(ip);
+}
+
+function limitedInMemory(ip: string) {
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
   recent.push(now);
@@ -176,8 +192,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (limited(ip)) {
+  const ip =
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown";
+  if (await limited(ip)) {
     return NextResponse.json(
       { ok: false, error: "too_many", message: "Too many submissions right now. Please try again in a few minutes or message on WhatsApp." },
       { status: 429 }

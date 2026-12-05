@@ -11,7 +11,7 @@ function resolveSiteUrl(rawUrl: string | undefined): string {
 
 export const site = {
   name: "Sahyadri Steel Studio",
-  // Set NEXT_PUBLIC_SITE_URL=https://sahyadri.forareason.in in Vercel environment variables.
+  // Set NEXT_PUBLIC_SITE_URL as a build variable in Cloudflare (see README, Deploy).
   url: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   whatsapp: "916362689220", // Primary WhatsApp number used across the site
   whatsappDisplay: "+91 63626 89220",
