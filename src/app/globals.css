@@ -3,12 +3,13 @@
 /* ── Design tokens ──────────────────────────────────────────────────── */
 
 :root {
-  /* Palette: Warm Ivory ground, Soft Sand panels, Deep Espresso ink, Bronze
-     Brown and Antique Gold as accents, Charcoal Steel and Warm Stone as
-     neutrals, Cream White for the lightest surfaces. Names are kept from the
-     first palette so utilities across the site still map. */
-  --ivory: #e8d8c5; /* Warm Ivory: page ground */
-  --ivory-deep: #f7f1e8; /* Cream White: quiet panels */
+  /* Palette: one Cream White ground, Deep Espresso for text and for the
+     photography and film bands, Antique Gold for the one action on a screen,
+     and a true brushed-steel grey for hairlines and material moments. Soft
+     Sand is kept for image wells. Names are kept from the first palette so
+     utilities across the site still map. */
+  --ivory: #f5efe6; /* Cream White: the page ground */
+  --ivory-deep: #f5efe6; /* quiet panels sit on the same ground, set off by hairlines */
   --travertine: #cbb49a; /* Soft Sand: image wells, sample boards */
   --sand: #cbb49a;
   /* Deep Espresso: text and dark sections. */
@@ -16,7 +17,7 @@
   --graphite-soft: #383331; /* Charcoal Steel */
   --ink-rgb: 43 33 27; /* --graphite as channels, for gradients */
   --walnut: #825326; /* Bronze Brown: dark-button hover */
-  --steel: #a99a8b; /* Warm Stone */
+  --steel: #8d9093; /* Brushed steel: hairlines and material moments only */
   --steel-light: #cbb49a;
   --steel-tint: #efede9; /* Subtle brushed-steel surface wash */
   --steel-surface: #e6e3dd; /* Tactile brushed-steel active/tray fill */
@@ -384,6 +385,14 @@
   transform: none;
 }
 
+/* On espresso the dark arrow block would vanish into the ground, so the
+   arrow stays on the brass, set off by a hairline. */
+.on-dark .btn-primary:not(.btn-sm) > svg {
+  background: transparent;
+  color: var(--action-ink);
+  box-shadow: inset 1px 0 0 rgb(var(--ink-rgb) / 0.3);
+}
+
 .btn-dark {
   background: var(--graphite);
   color: var(--ivory);
@@ -539,8 +548,8 @@
 
 /* ── Motion ─────────────────────────────────────────────────────────────
    Kept deliberately quiet: the home page's hero plays once on load (see
-   Hero.tsx), a solution page's hero settles once, sections fade in, and
-   nothing else moves on its own. */
+   Hero.tsx), a solution page's hero settles once, images and section
+   titles reveal as they arrive, and nothing else moves on its own. */
 
 /* A solution page's hero photograph. Scale only: fading it in from
    transparent would hold back the largest paint on the page. */
@@ -623,9 +632,37 @@ html[data-film-seen] .hero-scene h1 {
 }
 }
 
+/* Page changes (layout.tsx, Spaces.tsx): a short cross-fade, and a room's
+   photograph moving into its page's hero, on the site's own easing. */
+::view-transition-group(*) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 320ms;
+}
+
+/* The header is its own layer, held above the moving photograph. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  z-index: 10;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 
   *,

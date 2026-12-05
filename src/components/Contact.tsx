@@ -1,4 +1,7 @@
-import { site } from "@/data/site";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { site, whatsappUrl } from "@/data/site";
+import WhatsAppIcon from "./WhatsAppIcon";
 import {
   ContactDirectLinks,
   ContactStudioList,
@@ -8,29 +11,64 @@ import EnquiryForm from "./EnquiryForm";
 import Reveal from "./Reveal";
 
 const steps = [
-  "You share a few details about your space.",
-  "We call or message to understand what you need.",
-  "We plan a consultation and prepare a clear quotation.",
+  "You choose a studio and a day.",
+  "We call to confirm a time that suits you.",
+  "At the studio we walk through your room, the steel and the finishes, and then prepare a clear quotation.",
 ];
 
-// Where the whole page has been heading: the largest line after the film, and
-// the form straight under it, with the other ways in beside it.
+// The home page ends with an invitation to visit: the two studios and two
+// ways in, booking or WhatsApp. The full form lives on /contact.
+function Visit() {
+  return (
+    <section id="contact" aria-labelledby="contact-title" className="section">
+      <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-0">
+        <div className="lg:col-span-5">
+          <Reveal>
+            <h2 id="contact-title" className="display h-lg">
+              Visit the studio.
+            </h2>
+          </Reveal>
+          <p className="lede mt-6 max-w-[44ch]">
+            Open the drawers, feel the steel and hold the finishes in daylight.
+            Tell us a day that suits you, or start the conversation on
+            WhatsApp.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/contact" className="btn btn-primary">
+              Book a studio visit
+              <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
+            </Link>
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+              <WhatsAppIcon size={17} />
+              Plan on WhatsApp
+            </a>
+          </div>
+          {site.replyPromise && <p className="note mt-5">{site.replyPromise}</p>}
+        </div>
+
+        <div className="lg:col-span-6 lg:col-start-7">
+          <ContactStudioList />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// /contact: the form, with the other ways in beside it.
 export default function Contact({ standalone = false }: { standalone?: boolean }) {
-  const Heading = standalone ? "h1" : "h2";
+  if (!standalone) return <Visit />;
+  const Heading = "h1";
   return (
     <>
       <section
         id="contact"
-        data-tone="sand"
         aria-labelledby="contact-title"
-        className={`section border-t border-line bg-travertine ${
-          standalone ? "pt-[calc(var(--header-height)+var(--space-passage))]" : ""
-        }`}
+        className="section pt-[calc(var(--header-height)+var(--space-passage))]"
       >
         <div className="shell">
           <Reveal>
             <Heading id="contact-title" className="display h-peak">
-              Let&rsquo;s design <em>your space.</em>
+              Book a <em>studio visit.</em>
             </Heading>
           </Reveal>
 
@@ -41,9 +79,8 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
 
             <Reveal delay={120} className="lg:col-span-4 lg:col-start-9">
               <p className="lede">
-                Tell us a little about your project and we will get back to you to
-                discuss the next steps. Prefer to chat? WhatsApp is often the
-                quickest way to reach us.
+                Tell us what you are planning and a day that suits you. Prefer to
+                talk first? WhatsApp is often the quickest way to reach us.
               </p>
               {site.replyPromise && (
                 <p className="note mt-3 font-medium text-graphite">{site.replyPromise}</p>
@@ -60,8 +97,15 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                 ))}
               </ol>
 
-              {/* The two studios, in brief. */}
-              <ContactStudioList standalone={standalone} />
+              <p className="note mt-8">
+                Already have drawings or a site plan? Send them on WhatsApp and
+                we can prepare a quote before you visit.
+              </p>
+
+              {/* The two studios, in brief. Their names are h3s, so the
+                  list gets a heading of its own for the page's outline. */}
+              <h2 className="sr-only">Our studios</h2>
+              <ContactStudioList standalone />
             </Reveal>
           </div>
         </div>

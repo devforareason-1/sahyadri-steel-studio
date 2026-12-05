@@ -1,12 +1,8 @@
 import Hero from "@/components/Hero";
 import Studio from "@/components/Studio";
-import Metrics from "@/components/Metrics";
 import Spaces from "@/components/Spaces";
-import Materials from "@/components/Materials";
-import Process from "@/components/Process";
-import Projects from "@/components/Projects";
 import WhySteel from "@/components/WhySteel";
-import Partners from "@/components/Partners";
+import Process from "@/components/Process";
 import InstagramFeed from "@/components/InstagramFeed";
 import Testimonials from "@/components/Testimonials";
 import Contact from "@/components/Contact";
@@ -20,23 +16,20 @@ export const metadata = pageMetadata({
   absoluteTitle: true,
 });
 
-// A design studio first: who we are, the rooms we design and the work itself,
-// then why it is all built in steel, the finishes and the way we work, and how
-// to begin. Room-by-room detail, planners and the full finish library live on
-// the solution pages.
+// Seven chapters, each carried by one photograph or one idea: arrival, who
+// we are, the rooms, the material, the work, how we work, and a visit.
+// Testimonials appear between the work and the visit once there are real,
+// consented reviews (data/content.ts). The finish builder lives on the
+// kitchens page and /finishes; partner brands on the kitchens page.
 export default function Home() {
   return (
     <main>
       <Hero />
       <Studio />
-      <Metrics />
       <Spaces />
-      <Projects />
       <WhySteel />
-      <Materials />
-      <Process />
-      <Partners />
       {showInstagram && <InstagramFeed />}
+      <Process />
       <Testimonials />
       <Contact />
     </main>

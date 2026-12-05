@@ -2,12 +2,17 @@ import Projects from "@/components/Projects";
 import TrustGuarantee from "@/components/TrustGuarantee";
 import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = pageMetadata({
-  title: "Design Directions & Studio Archive",
-  description:
-    "Browse illustrative stainless-steel kitchen, glass wardrobe, vanity, and full-home design directions curated by Sahyadri Steel Studio in Shivamogga and Udupi.",
-  path: "/projects",
-});
+// Illustrative design directions, not completed work: kept out of search,
+// the navigation and the sitemap until real projects replace them.
+export const metadata = {
+  ...pageMetadata({
+    title: "Design Directions",
+    description:
+      "Illustrative stainless-steel kitchen, glass wardrobe, vanity and full-home design directions from Sahyadri Steel Studio.",
+    path: "/projects",
+  }),
+  robots: { index: false, follow: true },
+};
 
 export default function ProjectsPage() {
   return (

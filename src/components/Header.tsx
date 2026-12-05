@@ -78,7 +78,7 @@ export default function Header() {
     };
   }, [menuOpen]);
 
-  const quoteHref = pathname === "/" ? "/#contact" : "/contact";
+  const visitHref = pathname === "/" ? "/#contact" : "/contact";
   const isCurrent = (href: string) =>
     (!href.includes("#") && href === pathname) ||
     (href.startsWith("/#") && href.replace("/#", "/") === pathname);
@@ -113,20 +113,20 @@ export default function Header() {
                     onClick={() => setSolutionsOpen((open) => !open)}
                     className="nav-link inline-flex items-center gap-1 whitespace-nowrap text-graphite transition-colors hover:text-champagne-ink"
                   >
-                    Solutions
+                    Spaces
                     <ChevronDown size={14} strokeWidth={1.6} aria-hidden="true" />
                   </button>
                   <ul
                     id="solutions-menu"
                     hidden={!solutionsOpen}
-                    className="absolute left-1/2 top-full mt-3 w-64 -translate-x-1/2 border border-line bg-ivory p-2 text-graphite shadow-lg"
+                    className="absolute left-1/2 top-full mt-3 w-64 -translate-x-1/2 border border-line-strong bg-ivory p-2 text-graphite"
                   >
                     {services.map((s) => (
                       <li key={s.slug}>
                         <Link
                           href={`/services/${s.slug}`}
                           onClick={() => setSolutionsOpen(false)}
-                          className="block px-3 py-3 text-graphite hover:bg-ivory-deep"
+                          className="block px-3 py-3 text-graphite hover:bg-steel-tint"
                         >
                           {s.title}
                         </Link>
@@ -136,7 +136,7 @@ export default function Header() {
                       <Link
                         href={item.href}
                         onClick={() => setSolutionsOpen(false)}
-                        className="block border-t border-line px-3 py-3 text-graphite hover:bg-ivory-deep"
+                        className="block border-t border-line px-3 py-3 text-graphite hover:bg-steel-tint"
                       >
                         All spaces
                       </Link>
@@ -160,12 +160,11 @@ export default function Header() {
 
         <div className="relative z-10 flex items-center gap-2 sm:gap-3">
           <Link
-            href={quoteHref}
+            href={visitHref}
             onClick={() => setMenuOpen(false)}
-            className="btn btn-primary btn-sm whitespace-nowrap px-3 sm:px-5"
+            className="btn btn-primary btn-sm whitespace-nowrap px-4 sm:px-6"
           >
-            <span className="sm:hidden">Quote</span>
-            <span className="hidden sm:inline">Request Quote</span>
+            Visit
           </Link>
 
           <button
@@ -201,7 +200,7 @@ export default function Header() {
                   aria-current={isCurrent(item.href) ? "page" : undefined}
                   className="flex items-center justify-between py-4 font-serif text-[1.9rem] leading-tight tracking-[-0.01em]"
                 >
-                  {item.label === SOLUTIONS_ITEM ? "Solutions" : item.label}
+                  {item.label}
                   <ArrowUpRight size={18} strokeWidth={1.4} className="text-champagne-ink" />
                 </Link>
                 {item.label === SOLUTIONS_ITEM && (
@@ -225,11 +224,11 @@ export default function Header() {
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <Link
-              href={quoteHref}
+              href={visitHref}
               onClick={() => setMenuOpen(false)}
               className="btn btn-primary"
             >
-              Request Quote
+              Book a studio visit
               <ArrowRight size={16} />
             </Link>
             <a

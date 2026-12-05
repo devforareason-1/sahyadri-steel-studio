@@ -80,10 +80,14 @@ the enquiry form (`EnquiryForm.tsx`).
 
 ## How the site is put together
 
-- **Home page** (`src/app/page.tsx`): Hero, Studio, Spaces, Materials
-  (finish library and builder), Process, Projects, Why steel, Partners,
-  Instagram (off for now), Testimonials, Contact. Metrics (the studio in
-  numbers, counting up as they come into view) follows Studio.
+- **Home page** (`src/app/page.tsx`): seven chapters, each carried by one
+  photograph or one idea: Hero (the lighting film), Studio (who we are), Spaces (the
+  rooms, kitchens first and large), Material (`WhySteel.tsx`: colour outside,
+  steel inside; the one place the monsoon is mentioned), Instagram ("From the
+  studio"), Process (with timings) and Visit (the two studios, booking and
+  WhatsApp). Testimonials appear between Process and Visit once
+  `testimonials` has real, consented reviews. The finish builder and partner
+  logos live on the kitchens page; the full enquiry form on `/contact`.
 - **Hero** (`Hero.tsx`): a short film that plays once a visit on load. A dark
   kitchen island's three pendants switch on one after another, warm light
   spreads over the room, and the studio's name then the headline and buttons
@@ -92,10 +96,13 @@ the enquiry form (`EnquiryForm.tsx`).
   Visitors who prefer reduced motion, and browsers without JavaScript, see the
   lit scene straight away. Scrolling away has a parallax: the room drifts at a
   fraction of the scroll while the words rise and fade.
-- **Header over the home hero**: the logo stays hidden while the hero shows the
-  name and fades in once the name has left the screen. The nav is dark against
-  the lit ceiling, gains a dark backing and pale text once the page moves, and
-  turns ivory when the hero has gone.
+- **Page transitions**: pages cross-fade (`<ViewTransition>` in
+  `layout.tsx`), and a room's photograph on the home page carries into its
+  page's hero (`room-<slug>` in `Spaces.tsx` and the solution page). The
+  header is held above them; reduced-motion visitors get none.
+- **Calls to action**: "Book a studio visit" (brass, the next step) and "Plan
+  on WhatsApp"; the header's button is "Visit". Quotes are discussed in the
+  conversation, not asked for up front.
 - **Solution pages** (`src/app/services/[slug]/page.tsx`): one per entry in
   `services.ts`, each with a photo gallery that opens to a full-screen viewer
   (`Gallery.tsx`). The kitchens page adds the finish builder; the wardrobes
@@ -109,11 +116,13 @@ the enquiry form (`EnquiryForm.tsx`).
   disappear while their lists are empty; Instagram follows `showInstagram`.
 - **Styles**: design tokens, section spacing and shared classes (`.section`,
   `.folio`, `.display`, `.btn`) are in `src/app/globals.css`.
-- **Images**: `next/image` with a custom loader (`src/lib/image-loader.ts`)
-  that asks the Unsplash and Pexels CDNs for each responsive size, so stock
-  photos need no image-optimisation service of our own. Local files in
-  `public/` are served as they are. An empty `src` shows a brushed-steel
-  "photograph to come" plate.
+- **Images**: `next/image` with a custom loader (`src/lib/image-loader.ts`).
+  Unsplash photos are resized by Unsplash's CDN. Local photographs (in
+  `public/images/accessories`, `studio`, `stock` and `projects`) have WebP
+  copies at several widths made by `node scripts/images.mjs`, listed in
+  `src/data/image-variants.ts`; each screen gets the smallest copy wide
+  enough. **Run the script after adding or replacing a photograph.** An empty
+  `src` shows a brushed-steel "photograph to come" plate.
 - **SEO**: each page builds its title, description, canonical address and
   link-preview tags through `pageMetadata` in `src/lib/metadata.ts` (the
   home page's wording lives there too). Structured data for the business,
@@ -131,11 +140,14 @@ Tokens and classes live in `src/app/globals.css`. Keep to these rules when addin
 - **Type:** Fraunces for headlines, Geist for reading, Geist Mono for real figures only.
   Headlines have ranks: `.h-peak` (one or two per page), `.h-lg` / `.h-statement`,
   `.h-md`, `.h-sm`. Text is `.lede`, body, `.note` or `.caption`; nothing below 13px.
-- **Emphasis:** `<em>` in a headline is the italic, never a paler colour.
-- **Colour:** brass fill (`.btn-primary`) means the next step and is used for nothing else.
+- **Emphasis:** `<em>` in a headline is the italic, never a paler colour, and is
+  kept for two moments a page.
+- **Colour:** one cream ground (`--ivory`), espresso for photography and film bands,
+  a true steel grey (`--steel`, `--steel-line`) for hairlines. Brass fill
+  (`.btn-primary`) means the next step and is used for nothing else.
 - **Ornament:** `.dim`, a dimension line from a shop drawing. No decorative gradients,
-  pills, boxes around content or shadows. Gradients stay only where they are light or
-  material: the hero's film and the finish renders.
+  pills, boxes around content, rounded corners or shadows. Gradients stay only where
+  they are material: the finish renders.
 - **Spacing:** `--space-chapter` between chapters, `--space-passage` inside them.
 - **Layout:** no section label above every heading, and each section gets its own
   arrangement, so the page doesn't repeat one template.
@@ -177,7 +189,7 @@ Soft Sand `#CBB49A` (panels), Deep Espresso `#2B211B` (ink), Bronze Brown `#8253
 - [ ] Fill in `site.phone`, `site.email` and each studio's address, hours and phone.
 - [ ] Replace the sample testimonials (`sample: true`) with real reviews.
 - [ ] Set the range sizes in `finishRange` (`src/data/content.ts`).
-- [ ] Replace the placeholder `metrics` with real figures (`src/data/content.ts`).
+- [ ] Work one or two real figures (homes completed, years) into the Studio copy.
 - [ ] Confirm the right to use the accessory photos in `public/images/accessories/`
       (from the brochure and suppliers, some showing wood), or replace them.
 - [ ] Replace concept images with the studio's own photography, and fill

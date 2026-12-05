@@ -1,13 +1,15 @@
 // Every photograph on the site is defined here, so swapping in real project
 // photos is a one-file change.
 //
-// To use your own photos: put them in /public/images/... and replace the
-// value with a path such as "/images/projects/kitchen-01.jpg".
+// To use your own photos: put them in /public/images/projects/ (or studio/),
+// replace the value with a path such as "/images/projects/kitchen-01.jpg",
+// then run `node scripts/images.mjs` to make the sized copies.
 //
 // The studio works in stainless steel and glass only, so no image here
 // should show wood fronts or wooden fittings. The photographs below are
 // royalty-free concept images from Unsplash (Unsplash License) and Pexels
-// (Pexels License), both free for commercial use without attribution. Each
+// (Pexels License, saved in /images/stock/ by scripts/images.mjs), both
+// free for commercial use without attribution. Each
 // was checked to show steel, glass, lacquer or matte metal rather than
 // wooden cabinetry. They are illustrative only and do not show Sahyadri
 // Steel Studio projects.
@@ -18,9 +20,6 @@
 
 const unsplash = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop`;
-
-const pexels = (id: number) =>
-  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg`;
 
 export type Img = {
   src: string;
@@ -54,7 +53,7 @@ export const images = {
     alt: "Brushed-steel tap running into a double sink",
   },
   steelVessels: {
-    src: pexels(28726706),
+    src: "/images/stock/pexels-28726706.jpg",
     alt: "Stacked stainless-steel cooking pots, lit warmly in a kitchen",
   },
   plateBasket: {
@@ -91,39 +90,39 @@ export const images = {
   /* Kitchen accessories: uniform 800x1000 (4:5) stainless-steel studio visuals. */
   accessoryBottles: {
     src: "/images/accessories/bottle-pullout.jpg",
-    alt: "Slim 304 stainless-steel bottle and spice pull-out rack drawn out of a matte charcoal base cabinet",
+    alt: "A slim bottle and spice pull-out drawn out of a charcoal base cabinet",
   },
   accessoryCarousel: {
     src: "/images/accessories/corner-carousel.jpg",
-    alt: "Two-tier brushed stainless-steel corner carousel swung out of a matte graphite kitchen cabinet holding steel pots",
+    alt: "A two-tier corner carousel swung out of a graphite cabinet, holding steel pots",
   },
   accessoryTandem: {
     src: "/images/accessories/tandem-box.jpg",
-    alt: "Deep brushed stainless-steel tandem drawer box pulled open in a dark charcoal steel cabinet, holding pressure cookers and pans",
+    alt: "A deep steel drawer pulled open, holding pressure cookers and pans",
   },
   accessoryIroning: {
     src: "/images/accessories/ironing-table.jpg",
-    alt: "Compact fold-out ironing board extending on stainless-steel telescopic runners from a matte ivory steel utility cabinet",
+    alt: "A fold-out ironing board drawn out of an ivory utility cabinet",
   },
   accessoryDrawer: {
     src: "/images/accessories/drawers.jpg",
-    alt: "Slim-sided matte ivory and brushed stainless-steel kitchen drawers open to reveal gallery rails",
+    alt: "Ivory drawer fronts pulled open to show steel drawer boxes",
   },
   accessoryLeMans: {
     src: "/images/accessories/lemans-corner.jpg",
-    alt: "Dual-tier brushed stainless-steel LeMans blind-corner trays swung out of a matte graphite cabinet holding steel bowls",
+    alt: "Two curved corner trays swung out of a graphite cabinet, holding steel bowls",
   },
   accessoryWicker: {
     src: "/images/accessories/wicker-baskets.jpg",
-    alt: "Three aerated pull-out pantry baskets on brushed stainless-steel runners inside a matte taupe steel cabinet frame",
+    alt: "Three pull-out pantry baskets in a taupe cabinet",
   },
   accessoryCutlery: {
     src: "/images/accessories/pvc-cutlery.jpg",
-    alt: "Open stainless-steel drawer with a dark anthracite divided tray holding steel spoons, forks and ladles",
+    alt: "An open drawer with a divided cutlery tray holding spoons, forks and ladles",
   },
   accessoryBin: {
     src: "/images/accessories/waste-bin.jpg",
-    alt: "Brushed 304 stainless-steel waste bin mounted inside a matte warm cream under-sink steel cabinet door with lift-lid arm",
+    alt: "A steel waste bin fixed inside a cream under-sink cabinet door",
   },
 
   /* Wardrobes */
@@ -132,7 +131,7 @@ export const images = {
     alt: "Fitted wardrobe with glass-fronted hanging, lit shelves, sliding panels and a dressing niche",
   },
   glassShutters: {
-    src: pexels(6492385),
+    src: "/images/stock/pexels-6492385.jpg",
     alt: "Bedroom with a full-height glass wardrobe in slim metal profiles",
   },
   mirrorWardrobe: {
@@ -163,11 +162,11 @@ export const images = {
 
   /* Vanities */
   vanityGloss: {
-    src: pexels(6538892),
+    src: "/images/stock/pexels-6538892.jpg",
     alt: "Wall-hung vanity with glossy dark fronts, a vessel basin and a long mirror",
   },
   vanityMarble: {
-    src: pexels(6301184),
+    src: "/images/stock/pexels-6301184.jpg",
     alt: "Vanity with soft-grey drawers, a marble counter and a round mirror",
   },
 
@@ -200,7 +199,7 @@ export const images = {
   /* The studio */
   studioSamples: {
     src: "/images/studio/material-trio.jpg",
-    alt: "Curated architectural sample trio of brushed stainless steel, warm wood-grain finish plaque, and honed white marble in natural daylight",
+    alt: "Three material samples on a stone counter: brushed steel, walnut and white marble",
   },
   processSwatches: {
     src: unsplash("photo-1667400104764-a5fd01a919b0"),
@@ -209,7 +208,7 @@ export const images = {
 
   /* Full home */
   fullHome: {
-    src: pexels(6492403),
+    src: "/images/stock/pexels-6492403.jpg",
     alt: "Open-plan living and kitchen with glossy lacquered units",
   },
   homeCharcoalIsland: {

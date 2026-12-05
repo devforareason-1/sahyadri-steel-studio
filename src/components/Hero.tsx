@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
   animate,
@@ -61,16 +62,16 @@ function Subtitle() {
 function Actions() {
   return (
     <div className="relative z-10 mt-auto flex w-full max-w-[640px] flex-wrap items-center justify-center gap-3.5 pt-6 sm:gap-4 sm:pt-8">
-      <a href="#contact" className="btn btn-primary whitespace-nowrap">
-        Request Quote
-        <ArrowRight size={16} strokeWidth={1.6} />
-      </a>
-      <a
-        href="#finishes"
+      <Link href="/contact" className="btn btn-primary whitespace-nowrap">
+        Book a studio visit
+        <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
+      </Link>
+      <Link
+        href="/finishes"
         className="btn whitespace-nowrap border-ivory/35 bg-[#2b211b]/85 font-semibold text-ivory backdrop-blur-sm hover:border-ivory/70 hover:bg-[#2b211b]"
       >
         Try finish builder
-      </a>
+      </Link>
     </div>
   );
 }

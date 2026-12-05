@@ -1,66 +1,73 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { ArrowRight } from "lucide-react";
 import { services } from "@/data/services";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
-import SectionHeading from "./SectionHeading";
 
-// Four core studio spaces laid out in an aligned 2-column grid with matching
-// 4:3 plates so row edges, titles, and action links stay level across viewports.
+// The rooms: kitchens first and large, then wardrobes, bathrooms and whole
+// homes in a smaller row. One image ratio throughout, so the plates read as
+// one set. When the kitchen lines are named, they take the large plate.
+// Each photograph is named for a view transition: following it, the picture
+// carries into the hero of its room's page.
 export default function Spaces() {
-  return (
-    <section
-      id="spaces"
-      data-tone="light"
-      aria-labelledby="spaces-title"
-      className="section scroll-mt-24 bg-ivory pt-(--space-passage)!"
-    >
-      <div className="shell">
-        <SectionHeading
-          id="spaces-title"
-          title={
-            <>
-              Four rooms, <em>one way of working.</em>
-            </>
-          }
-          intro="Each is designed to your space and routines, finished to your taste, and built in stainless steel."
-        />
+  const [lead, ...rest] = services;
 
-        <ul className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:mt-16 lg:gap-y-16">
-          {services.map((s) => (
-            <Reveal as="li" key={s.slug} className="flex">
-              <Link
-                href={`/services/${s.slug}`}
-                className="group flex w-full flex-col border-b border-line pb-8 transition-colors duration-200 hover:border-graphite/55"
-              >
-                <div className="media media-zoom aspect-[4/3] w-full shrink-0 border border-line bg-travertine transition-colors duration-200 group-hover:border-graphite/35">
-                  <Photo
-                    image={s.image}
-                    sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 44vw"
-                  />
-                </div>
-                <span className="numeral mt-5 text-[13px] text-steel-ink">{s.number}</span>
-                <h3 className="display h-md mt-2 flex items-baseline justify-between gap-3 transition-colors duration-200 group-hover:text-champagne-ink">
-                  <span>{s.title}</span>
+  return (
+    <section id="spaces" aria-labelledby="spaces-title" className="section border-b border-line">
+      <div className="shell">
+        <h2 id="spaces-title" className="display h-lg max-w-[18ch]">
+          The rooms we design.
+        </h2>
+
+        <Link
+          href={`/services/${lead.slug}`}
+          className="group mt-12 grid gap-x-12 gap-y-6 border-b border-line pb-10 lg:mt-16 lg:grid-cols-12 lg:items-end"
+        >
+          <Reveal variant="media" className="media media-zoom aspect-[3/2] lg:col-span-8">
+            <ViewTransition name={`room-${lead.slug}`}>
+              <div className="absolute inset-0">
+                <Photo image={lead.image} sizes="(max-width: 1024px) 94vw, 62vw" />
+              </div>
+            </ViewTransition>
+          </Reveal>
+            <div className="lg:col-span-4">
+              <span className="numeral text-steel-ink">{lead.number}</span>
+              <h3 className="display h-md mt-2 transition-colors duration-200 group-hover:text-champagne-ink">
+                {lead.title}
+              </h3>
+              <p className="note mt-3 max-w-[42ch]">{lead.summary}</p>
+              <span className="link-line mt-6">
+                See the kitchens
+                <ArrowRight aria-hidden="true" size={15} strokeWidth={1.6} />
+              </span>
+            </div>
+        </Link>
+
+        <ul className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-3">
+          {rest.map((s) => (
+            <li key={s.slug} className="flex">
+              <Link href={`/services/${s.slug}`} className="group flex w-full flex-col">
+                <Reveal variant="media" className="media media-zoom aspect-[3/2]">
+                  <ViewTransition name={`room-${s.slug}`}>
+                    <div className="absolute inset-0">
+                      <Photo image={s.image} sizes="(max-width: 640px) 94vw, 30vw" />
+                    </div>
+                  </ViewTransition>
+                </Reveal>
+                <span className="numeral mt-5 text-steel-ink">{s.number}</span>
+                <h3 className="display h-sm mt-1.5 flex items-baseline justify-between gap-3 transition-colors duration-200 group-hover:text-champagne-ink">
+                  {s.title}
                   <ArrowRight
                     aria-hidden="true"
-                    size={20}
+                    size={18}
                     strokeWidth={1.4}
-                    className="shrink-0 self-center text-champagne-ink transition-transform duration-200 group-hover:translate-x-1.5"
+                    className="shrink-0 self-center text-champagne-ink transition-transform duration-200 group-hover:translate-x-1"
                   />
                 </h3>
-                <p className="note mt-3 flex-1 max-w-[500px]">{s.summary}</p>
-                <span className="mt-4 inline-flex items-center gap-2 text-[14px] font-medium text-graphite transition-colors duration-200 group-hover:text-champagne-ink">
-                  Explore {s.title.toLowerCase()}
-                  <ArrowRight
-                    aria-hidden="true"
-                    size={14}
-                    strokeWidth={1.6}
-                    className="transition-transform duration-200 group-hover:translate-x-1"
-                  />
-                </span>
+                <p className="note mt-2">{s.summary}</p>
               </Link>
-            </Reveal>
+            </li>
           ))}
         </ul>
       </div>

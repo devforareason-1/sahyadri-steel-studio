@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { services } from "@/data/services";
 import { whatsappLink } from "@/data/site";
 import Accessories from "@/components/Accessories";
+import Materials from "@/components/Materials";
+import Partners from "@/components/Partners";
 import Gallery from "@/components/Gallery";
 import Photo from "@/components/Photo";
 import Reveal from "@/components/Reveal";
@@ -75,7 +78,7 @@ export default async function ServicePage({ params }: Props) {
             </p>
             <div className="fade-up mt-9 flex flex-wrap items-center gap-x-7 gap-y-5" style={{ animationDelay: "450ms" }}>
               <Link href="/contact" className="btn btn-primary self-start">
-                Request a Quote
+                Book a studio visit
                 <ArrowRight size={16} strokeWidth={1.6} />
               </Link>
               <a
@@ -92,9 +95,13 @@ export default async function ServicePage({ params }: Props) {
         </div>
 
         <div className="relative aspect-[4/3] overflow-hidden border-t border-line bg-travertine lg:aspect-auto lg:border-l lg:border-t-0">
-          <div className="hero-media absolute inset-0">
-            <Photo image={service.image} sizes="(min-width: 1024px) 42vw, 100vw" priority />
-          </div>
+          {/* Shares its name with the room's photograph on the home page, so
+              following that link carries the photograph into this hero. */}
+          <ViewTransition name={`room-${service.slug}`}>
+            <div className="hero-media absolute inset-0">
+              <Photo image={service.image} sizes="(min-width: 1024px) 42vw, 100vw" priority />
+            </div>
+          </ViewTransition>
         </div>
       </section>
 
@@ -120,7 +127,13 @@ export default async function ServicePage({ params }: Props) {
 
       <ServiceSpecsAndModules service={service} />
 
-      {service.slug === "stainless-steel-kitchens" && <Accessories />}
+      {service.slug === "stainless-steel-kitchens" && (
+        <>
+          <Materials />
+          <Accessories />
+          <Partners />
+        </>
+      )}
 
       {service.slug === "glass-steel-wardrobes" && (
         <section
@@ -163,12 +176,8 @@ export default async function ServicePage({ params }: Props) {
         }`}
       >
         <div className="shell">
-          <Reveal className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+          <Reveal>
             <h2 className="display h-lg">Gallery</h2>
-            <Link href="/projects" className="link-line">
-              View design directions
-              <ArrowRight size={15} strokeWidth={1.6} />
-            </Link>
           </Reveal>
           <Gallery images={service.gallery} />
         </div>
@@ -186,7 +195,7 @@ export default async function ServicePage({ params }: Props) {
           </h2>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-5">
             <Link href="/contact" className="btn btn-primary self-start">
-              Request a Quote
+              Book a studio visit
               <ArrowRight size={16} strokeWidth={1.6} />
             </Link>
             <a

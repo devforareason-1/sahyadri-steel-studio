@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -106,7 +107,9 @@ export default function RootLayout({
           <FinishProvider>
             <Header />
             <div id="main" className="flex-1">
-              {children}
+              {/* Pages cross-fade as you move between them (View Transitions
+                  API; browsers without it simply change page). */}
+              <ViewTransition>{children}</ViewTransition>
             </div>
             <Footer />
             <WhatsAppButton />

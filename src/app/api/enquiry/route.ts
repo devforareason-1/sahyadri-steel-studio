@@ -74,6 +74,7 @@ type DeliveryInput = {
   email: string;
   studio: string;
   project: string;
+  preferredDay: string;
   dimensions: string;
   budget: string;
   finishes: string;
@@ -104,6 +105,7 @@ async function sendViaResend(payload: DeliveryInput) {
     ...(payload.email ? ([["Email", payload.email]] as [string, string][]) : []),
     ["Preferred studio", payload.studio],
     ["Project type", payload.project],
+    ...(payload.preferredDay ? ([["Preferred visit day", payload.preferredDay]] as [string, string][]) : []),
     ...(payload.dimensions ? ([["Dimensions / requirements", payload.dimensions]] as [string, string][]) : []),
     ...(payload.budget ? ([["Budget range", payload.budget]] as [string, string][]) : []),
     ...(payload.finishes ? ([["Selected finishes", payload.finishes]] as [string, string][]) : []),
@@ -142,7 +144,7 @@ async function sendViaResend(payload: DeliveryInput) {
       from,
       to,
       ...(payload.email ? { reply_to: payload.email } : {}),
-      subject: `[Sahyadri Quote ${payload.referenceId}] ${payload.studio} — ${payload.name}`,
+      subject: `[Sahyadri Visit ${payload.referenceId}] ${payload.studio} — ${payload.name}`,
       text: plainText,
       html,
     }),
@@ -168,6 +170,9 @@ async function sendViaWebhook(payload: DeliveryInput) {
     city: payload.studio,
     studio: payload.studio,
     project: payload.project,
+    preferredDay: payload.preferredDay,
+    // No longer asked on the form; still sent (empty) so the sheet's
+    // columns stay where they are.
     dimensions: payload.dimensions,
     budget: payload.budget,
     ...(payload.finishes ? { finishes: payload.finishes } : {}),
@@ -251,6 +256,7 @@ export async function POST(request: Request) {
     email,
     studio,
     project,
+    preferredDay: text(body.preferredDay, 80),
     dimensions: text(body.dimensions, 600),
     budget: text(body.budget, 40),
     finishes: text(body.finishes, 500),

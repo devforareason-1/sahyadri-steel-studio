@@ -1,4 +1,4 @@
-const FALLBACK_SITE_URL = "https://sahyadri.forareason.in";
+const FALLBACK_SITE_URL = "https://sahyadristeelstudio.com";
 
 function resolveSiteUrl(rawUrl: string | undefined): string {
   const trimmed = rawUrl?.trim();
@@ -35,8 +35,8 @@ export type StudioLocation = {
   coordinates: string;
   address: string;
   hours: string; // as shown to visitors
-  // The same hours in schema.org form for search engines, e.g. "Mo-Sa 10:00-19:30".
-  // Left empty until the open days are confirmed; it is omitted while empty.
+  // The same hours in schema.org form for search engines, e.g. "Mo-Sa 10:30-19:30".
+  // Omitted from the structured data while empty.
   schemaHours: string;
   phone: string;
   whatsapp: string;
@@ -54,8 +54,8 @@ export const locations: StudioLocation[] = [
     coordinates: "13.93° N, 75.57° E",
     address:
       "Karnataka Sangha Building, 1st floor, Bengaluru - Honnavar Rd, opp. South Indian Bank, Shivamogga, Karnataka 577201",
-    hours: "10:00 AM – 7:30 PM",
-    schemaHours: "",
+    hours: "Mon – Sat, 10:30 AM – 7:30 PM",
+    schemaHours: "Mo-Sa 10:30-19:30",
     phone: "+91 63626 89220 / +91 94481 20144",
     whatsapp: "", // Falls back to site.whatsapp automatically
     mapUrl: "https://maps.app.goo.gl/244m91UGXWSyZP797",
@@ -70,8 +70,8 @@ export const locations: StudioLocation[] = [
       "On the coast, our Udupi studio brings the same considered approach to homes that live with sea air, monsoon seasons and busy family kitchens.",
     coordinates: "13.34° N, 74.75° E",
     address: "", // Hidden until Udupi street address is shared
-    hours: "10:00 AM – 7:30 PM",
-    schemaHours: "",
+    hours: "Mon – Sat, 10:30 AM – 7:30 PM",
+    schemaHours: "Mo-Sa 10:30-19:30",
     phone: "+91 63626 89220 / +91 94481 20144",
     whatsapp: "", // Falls back to site.whatsapp automatically
     mapUrl: "", // Hidden until Udupi Google Maps link is shared

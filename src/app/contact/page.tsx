@@ -2,9 +2,9 @@ import Contact from "@/components/Contact";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
-  title: "Contact & Studios",
+  title: "Book a Studio Visit",
   description:
-    "Request a quote or visit Sahyadri Steel Studio in Shivamogga and Udupi for monsoon-proof stainless-steel kitchens, wardrobes, vanities, and full-home interiors.",
+    "Book a visit to Sahyadri Steel Studio in Shivamogga or Udupi to plan a stainless-steel kitchen, wardrobe or vanity, and see the finishes in person.",
   path: "/contact",
 });
 

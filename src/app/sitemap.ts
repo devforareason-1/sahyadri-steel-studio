@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/data/site";
+import { locations, site } from "@/data/site";
 import { services } from "@/data/services";
 
 export const dynamic = "force-static";
@@ -12,7 +12,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.9,
     })),
-    { url: `${site.url}/projects`, changeFrequency: "weekly", priority: 0.8 },
+    ...locations.map((loc) => ({
+      url: `${site.url}/studios/${loc.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     { url: `${site.url}/finishes`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${site.url}/process`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${site.url}/contact`, changeFrequency: "monthly", priority: 0.8 },

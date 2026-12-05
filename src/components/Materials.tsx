@@ -60,6 +60,7 @@ function Swatch({
   checked,
   background,
   onSelect,
+  textured = false,
 }: {
   name: string;
   group: string;
@@ -67,9 +68,12 @@ function Swatch({
   checked: boolean;
   background: string;
   onSelect: () => void;
+  // Stone, concrete, steel and glass can't be read in a small round chip:
+  // they get a larger square with the name under it.
+  textured?: boolean;
 }) {
   return (
-    <label className="relative cursor-pointer">
+    <label className={`relative cursor-pointer ${textured ? "w-16" : ""}`}>
       <input
         type="radio"
         name={group}
@@ -83,7 +87,7 @@ function Swatch({
       <span
         aria-hidden="true"
         title={label}
-        className={`flex h-11 w-11 items-center justify-center rounded-full transition-[transform,box-shadow,outline-color] duration-200 ease-[var(--ease-out)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-champagne-ink ${
+        className={`flex items-center justify-center ${textured ? "h-16 w-16" : "h-11 w-11 rounded-full"} transition-[transform,box-shadow,outline-color] duration-200 ease-[var(--ease-out)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-champagne-ink ${
           checked
             ? "ring-2 ring-graphite ring-offset-2 ring-offset-steel-tint"
             : "ring-1 ring-inset ring-black/15 hover:scale-105 hover:ring-black/40"
@@ -96,6 +100,11 @@ function Swatch({
           </span>
         )}
       </span>
+      {textured && (
+        <span aria-hidden="true" className="mt-1.5 block text-[12px] leading-tight text-graphite/85">
+          {label}
+        </span>
+      )}
     </label>
   );
 }
@@ -111,8 +120,8 @@ function isSamePreset(a: KitchenFinish, b: KitchenFinish) {
   );
 }
 
-// The home page shows the finish builder alone, and links to /finishes,
-// which carries the whole library (`library`) above it.
+// The kitchens page shows the finish builder alone; /finishes carries the
+// whole library (`library`) above it.
 export default function Materials({
   library = false,
   standalone = false,
@@ -128,7 +137,7 @@ export default function Materials({
   const tab = tabOverride ?? defaultTab;
   const set = (next: Partial<Pick>) => updatePick(next);
   const frontOptions = catalogue.find((c) => c.key === tab)!.finishes;
-  const quoteHref = standalone ? "/contact" : "/#contact";
+  const quoteHref = "/contact";
 
   return (
     <section
@@ -305,6 +314,7 @@ export default function Materials({
                     checked={pick.fronts.id === f.id}
                     background={finishBackground(f)}
                     onSelect={() => set({ fronts: f })}
+                    textured={f.kind !== "colour"}
                   />
                 ))}
               </div>
@@ -351,6 +361,7 @@ export default function Materials({
                     checked={pick.worktop.id === f.id}
                     background={finishBackground(f)}
                     onSelect={() => set({ worktop: f })}
+                    textured
                   />
                 ))}
               </div>
@@ -387,11 +398,10 @@ export default function Materials({
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-5">
                 <Link
-                  href={quoteHref}
-                  data-enquiry-project="Stainless-steel kitchen"
+                  href={`${quoteHref}?project=${encodeURIComponent("Stainless-steel kitchen")}`}
                   className="btn btn-primary self-start"
                 >
-                  Request a Quote
+                  Book a studio visit
                   <ArrowRight size={16} strokeWidth={1.6} />
                 </Link>
                 <a
