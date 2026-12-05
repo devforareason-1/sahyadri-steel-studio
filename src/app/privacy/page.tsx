@@ -59,7 +59,7 @@ export default function PrivacyPage() {
             <p className="mt-3">
               Enquiries submitted on the website may be recorded for our studio
               team&apos;s follow-up workflow or handed over to WhatsApp so you can
-              message our team directly. Our website is hosted on Vercel, which
+              message our team directly. Our website is hosted on Cloudflare, which
               may process standard technical request logs required to deliver the
               site securely.
             </p>

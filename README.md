@@ -4,28 +4,56 @@ Website for Sahyadri Steel Studio, a women-led design studio for
 stainless-steel kitchens, glass-and-steel wardrobes and vanities, with
 studios in Shivamogga and Udupi, Karnataka.
 
-Next.js 16, React 19, Tailwind CSS v4 and Motion, hosted on Vercel.
+Next.js 16, React 19, Tailwind CSS v4 and Motion, hosted on Cloudflare Workers through the
+[OpenNext adapter](https://opennext.js.org/cloudflare).
 
 ## Run locally
 
     npm install
     npm run dev      # http://localhost:3000
-    npm run build    # production build, as Vercel runs it
+    npm run build    # Next.js production build
+    npm run preview  # build for Cloudflare and run the Worker locally
     npm run lint
 
 `npx tsc --noEmit` type-checks the project.
 
 ## Deploy
 
-The site is hosted on Vercel, connected to this GitHub repository: every
-push to `main` goes live, and every other branch (including `Dev`) gets
-its own preview link. From the command line, `vercel` makes a preview
-deployment and `vercel --prod` a production one.
+The site runs as a Cloudflare Worker (config in `wrangler.jsonc`, adapter
+settings in `open-next.config.ts`). Sign in once with `npx wrangler login`,
+then:
 
-`site.url`, used for the sitemap, robots.txt and link previews, comes from
-Vercel's production address. Once the studio's own domain is connected,
-set `NEXT_PUBLIC_SITE_URL` (e.g. `https://sahyadristeelstudio.com`, no
-trailing slash) in the Vercel project's environment variables.
+    npm run deploy   # build and publish to production (indexed by search engines)
+    npm run upload   # build and upload a preview version (not indexed)
+
+Only `npm run deploy` lets search engines index the site: it sets
+`SITE_INDEXABLE`, which `src/app/layout.tsx` reads at build time (see
+`scripts/cloudflare.mjs`). Previews and local builds always send `noindex`.
+
+To deploy on every push instead, connect this repository in the Cloudflare
+dashboard (Workers & Pages → the Worker → Settings → Builds) with the build
+command `npx opennextjs-cloudflare build`, the production deploy command
+`SITE_INDEXABLE=true npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy -- --keep-vars`
+and the non-production deploy command `npx opennextjs-cloudflare upload -- --keep-vars`.
+
+**Variables.** `NEXT_PUBLIC_*` values are written into the build, so they
+belong in the Worker's *Build variables* (or your shell when deploying from
+the command line). The rest are read when a request arrives and belong in
+the Worker's *Variables and Secrets*:
+
+| Variable | Where | What |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Build | The site's address, e.g. `https://sahyadristeelstudio.com` (no trailing slash). Used by the sitemap, robots.txt and link previews. |
+| `NEXT_PUBLIC_STUDIO_EMAIL` | Build | The email shown on the site. |
+| `FORM_ENDPOINT` | Secret | The Google Apps Script that records enquiries in the sheet. |
+| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL` | Secret | Optional: also email each enquiry through Resend. |
+
+Deploys keep the variables set in the dashboard (`--keep-vars`). For local
+values, use `.env.local`; it is not committed.
+
+**Spam limit.** The enquiry form allows 5 submissions a minute per visitor,
+counted by Cloudflare's rate-limiting binding (`ENQUIRY_LIMITER` in
+`wrangler.jsonc`). Under `next dev` an in-memory count stands in.
 
 ## Where to edit content
 
@@ -35,7 +63,7 @@ never touch a component.
 | What | File |
 | --- | --- |
 | Every photograph (swap concept images for real ones) | `src/data/images.ts` |
-| Site URL, WhatsApp, phone, email, Instagram, form endpoint | `src/data/site.ts` |
+| Site URL, WhatsApp, phone, email, Instagram | `src/data/site.ts` |
 | Studio addresses, hours and phone numbers | `src/data/site.ts` (`locations`) |
 | Solutions (kitchens, wardrobes, vanities, full home) and their pages | `src/data/services.ts` |
 | Concept projects (set `completed: true` for real work) | `src/data/projects.ts` |
@@ -73,16 +101,17 @@ the enquiry form (`EnquiryForm.tsx`).
   (`Gallery.tsx`). The kitchens page adds the finish builder; the wardrobes
   page adds the wardrobe planner. On phones both keep their preview pinned
   under the header while the options scroll.
-- **Enquiry form** (`EnquiryForm.tsx`): posts to the Google Apps Script in
-  `site.formEndpoint`. If that is empty it hands the enquiry to WhatsApp
-  instead. Reference images always go via WhatsApp (`formAcceptsFiles`).
+- **Enquiry form** (`EnquiryForm.tsx`): posts to `/api/enquiry`, which
+  checks it and passes it to the Google Apps Script in `FORM_ENDPOINT` (and
+  to Resend email, if configured). If delivery isn't possible it hands the
+  enquiry to WhatsApp instead. Reference images always go via WhatsApp (`formAcceptsFiles`).
 - **Sections hide themselves when empty**: testimonials and partners
   disappear while their lists are empty; Instagram follows `showInstagram`.
 - **Styles**: design tokens, section spacing and shared classes (`.section`,
   `.folio`, `.display`, `.btn`) are in `src/app/globals.css`.
 - **Images**: `next/image` with a custom loader (`src/lib/image-loader.ts`)
   that asks the Unsplash and Pexels CDNs for each responsive size, so stock
-  photos don't use Vercel's image-optimisation allowance. Local files in
+  photos need no image-optimisation service of our own. Local files in
   `public/` are served as they are. An empty `src` shows a brushed-steel
   "photograph to come" plate.
 - **SEO**: each page builds its title, description, canonical address and
@@ -138,13 +167,13 @@ Soft Sand `#CBB49A` (panels), Deep Espresso `#2B211B` (ink), Bronze Brown `#8253
   partnership and the right to show its logo are confirmed; publish a
   review only with the client's consent.
 - **Don't send test enquiries to the live form.** When testing the form,
-  block or intercept requests to `script.google.com`, or clear
-  `site.formEndpoint` locally.
+  block or intercept requests to `script.google.com`, or point
+  `FORM_ENDPOINT` in `.env.local` at a test copy of the script.
 
 ## Before launch
 
-- [ ] Remove `robots: { index: false, follow: false }` in `src/app/layout.tsx`.
-- [ ] Connect the real domain in Vercel and set `NEXT_PUBLIC_SITE_URL` to it.
+- [ ] Publish with `npm run deploy`, which is what lets search engines index the site.
+- [ ] Connect the real domain to the Worker (Settings → Domains & Routes) and set `NEXT_PUBLIC_SITE_URL` to it.
 - [ ] Fill in `site.phone`, `site.email` and each studio's address, hours and phone.
 - [ ] Replace the sample testimonials (`sample: true`) with real reviews.
 - [ ] Set the range sizes in `finishRange` (`src/data/content.ts`).

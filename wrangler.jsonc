@@ -1,0 +1,34 @@
+// Cloudflare Workers config for the site, built with the OpenNext adapter
+// (@opennextjs/cloudflare). `npm run deploy` builds and publishes it;
+// `npm run preview` runs the built Worker locally.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sahyadri-steel-studio",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // OpenNext calls the Worker itself for some internal requests. Must match "name".
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "sahyadri-steel-studio"
+    }
+  ],
+  // Spam limit for the enquiry form (api/enquiry/route.ts): 5 submissions a
+  // minute per visitor IP, counted at each Cloudflare location. The period
+  // can only be 10 or 60 seconds. namespace_id is any integer unique to this
+  // limiter within the Cloudflare account.
+  "ratelimits": [
+    {
+      "name": "ENQUIRY_LIMITER",
+      "namespace_id": "4521",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ],
+  "upload_source_maps": true,
+  "observability": { "enabled": true }
+}

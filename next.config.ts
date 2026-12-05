@@ -1,11 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   images: {
     // Unsplash and Pexels resize on their own CDNs, so a custom loader asks
-    // them for each size (see src/lib/image-loader.ts) instead of spending
-    // Vercel's image-optimisation allowance on photos they already serve.
+    // them for each size (see src/lib/image-loader.ts); the site needs no
+    // image-optimisation service of its own.
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
     qualities: [60, 70, 75, 80],
