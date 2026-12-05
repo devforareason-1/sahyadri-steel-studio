@@ -18,6 +18,11 @@
   --walnut: #825326; /* Bronze Brown: dark-button hover */
   --steel: #a99a8b; /* Warm Stone */
   --steel-light: #cbb49a;
+  --steel-tint: #efede9; /* Subtle brushed-steel surface wash */
+  --steel-surface: #e6e3dd; /* Tactile brushed-steel active/tray fill */
+  --steel-ink: #4a5055; /* Technical brushed-steel copy (WCAG AA+) */
+  --steel-line: rgb(74 80 85 / 0.18); /* Crisp 1px architectural steel hairline */
+  --steel-line-strong: rgb(74 80 85 / 0.34);
   --champagne: #b88a52; /* Antique Gold, on dark backgrounds */
   --champagne-ink: #825326; /* Bronze Brown, for text on light backgrounds */
 
@@ -26,13 +31,13 @@
   --foreground: var(--graphite);
   --muted: #4a3e35; /* 5:1 or better on every light ground */
   --headline-soft: #6b5c4f; /* the quieter half of a two-tone headline; 3:1+ on every ground, for large type */
-  --line: rgb(var(--ink-rgb) / 0.12);
-  --line-strong: rgb(var(--ink-rgb) / 0.3);
+  --line: rgb(var(--ink-rgb) / 0.11);
+  --line-strong: rgb(var(--ink-rgb) / 0.28);
   --error: #9b2c1f;
 
   --header-height: 76px;
   --gutter: clamp(18px, 4vw, 56px);
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --font-body: var(--font-geist);
   --font-display: var(--font-fraunces);
   --font-label: var(--font-geist);
@@ -40,7 +45,7 @@
 
   /* Brass fill means one thing on this site: the next step. */
   --action: var(--champagne);
-  --action-hover: var(--sand);
+  --action-hover: #c5975d;
   --action-ink: var(--graphite);
 
   /* The vertical rhythm. Big breaks between chapters, tighter ones inside. */
@@ -58,6 +63,11 @@
   --color-walnut: var(--walnut);
   --color-steel: var(--steel);
   --color-steel-light: var(--steel-light);
+  --color-steel-tint: var(--steel-tint);
+  --color-steel-surface: var(--steel-surface);
+  --color-steel-ink: var(--steel-ink);
+  --color-steel-line: var(--steel-line);
+  --color-steel-line-strong: var(--steel-line-strong);
   --color-champagne: var(--champagne);
   --color-champagne-ink: var(--champagne-ink);
   --color-background: var(--background);
@@ -81,6 +91,7 @@
 
   body {
     margin: 0;
+    overflow-x: clip;
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-body), "Helvetica Neue", Arial, sans-serif;
@@ -230,6 +241,10 @@
   text-wrap: pretty;
 }
 
+.on-dark .lede {
+  color: rgb(247 241 232 / 0.82);
+}
+
 /* Text that supports a heading: descriptions, reasons, steps. */
 .note {
   font-size: 15px;
@@ -239,13 +254,17 @@
 }
 
 .on-dark .note {
-  color: rgb(247 241 232 / 0.72);
+  color: rgb(247 241 232 / 0.78);
 }
 
 .caption {
   font-size: 13px;
   line-height: 1.55;
   color: var(--muted);
+}
+
+.on-dark .caption {
+  color: rgb(247 241 232 / 0.68);
 }
 
 /* Only real figures are set in the mono: step numbers, sheet references. */
@@ -258,7 +277,7 @@
 }
 
 .on-dark .numeral {
-  color: rgb(247 241 232 / 0.6);
+  color: rgb(247 241 232 / 0.68);
 }
 
 /* A dimension line from a shop drawing, the site's one ornament: a hairline
@@ -299,13 +318,19 @@
   letter-spacing: 0.01em;
   border: 1px solid transparent;
   transition:
-    background-color 300ms var(--ease-out),
-    color 300ms var(--ease-out),
-    border-color 300ms var(--ease-out);
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+.btn:active {
+  transform: translateY(1px);
 }
 
 .btn svg {
-  transition: transform 300ms var(--ease-out);
+  transition: transform 200ms var(--ease-out);
 }
 
 .btn:hover svg {
@@ -322,9 +347,10 @@
 
 .btn-primary:hover {
   background: var(--action-hover);
+  box-shadow: inset 0 0 0 1px rgb(43 33 27 / 0.24);
 }
 
-.btn-primary:not(.btn-sm) svg {
+.btn-primary:not(.btn-sm) > svg {
   align-self: stretch;
   box-sizing: border-box;
   width: 52px;
@@ -337,7 +363,7 @@
   color: var(--action);
 }
 
-.btn-primary:hover svg {
+.btn-primary:hover > svg {
   transform: none;
 }
 
@@ -366,15 +392,17 @@
 
 .btn-outline:hover {
   border-color: var(--graphite);
+  background: rgb(43 33 27 / 0.04);
 }
 
 .btn-outline-light {
-  border-color: rgba(247, 241, 232, 0.4);
+  border-color: rgba(247, 241, 232, 0.36);
   color: var(--ivory);
 }
 
 .btn-outline-light:hover {
   border-color: var(--ivory);
+  background: rgba(247, 241, 232, 0.07);
 }
 
 .btn-whatsapp {
@@ -467,7 +495,7 @@
 
 @media (hover: hover) {
   .media-zoom img {
-    transition: transform 1200ms var(--ease-out);
+    transition: transform 700ms var(--ease-out);
   }
 
   .media-zoom:hover img,
@@ -551,19 +579,6 @@
 
 dialog::backdrop {
   background: rgb(var(--ink-rgb) / 0.94);
-}
-
-/* Over the home page's hero the nav takes its colour from the scene: Hero.tsx
-   sets the variable as the lights come on. Other heroes leave it unset. */
-.hero-nav a,
-.hero-nav button {
-  color: var(--hero-nav-ink, inherit);
-}
-
-/* While the home page's hero shows the studio's name, the header leaves the
-   logo out; Header.tsx lifts this once the name has left the screen. */
-.header-wordmark {
-  opacity: 0;
 }
 
 /* A visitor who has already seen the opening film starts from its last frame:

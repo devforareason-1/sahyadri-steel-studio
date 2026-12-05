@@ -6,9 +6,13 @@ import { services } from "@/data/services";
 import { whatsappLink } from "@/data/site";
 import Accessories from "@/components/Accessories";
 import Gallery from "@/components/Gallery";
-import Materials from "@/components/Materials";
 import Photo from "@/components/Photo";
 import Reveal from "@/components/Reveal";
+import {
+  ServiceSpecsAndModules,
+  ServiceUseCasesAndFaqs,
+} from "@/components/ServiceDeepDive";
+import TrustGuarantee from "@/components/TrustGuarantee";
 import WardrobePlanner from "@/components/WardrobePlanner";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { pageMetadata } from "@/lib/metadata";
@@ -69,8 +73,8 @@ export default async function ServicePage({ params }: Props) {
             <p className="lede fade-up mt-6 max-w-[540px]" style={{ animationDelay: "350ms" }}>
               {service.summary}
             </p>
-            <div className="fade-up mt-9 flex flex-wrap items-center gap-x-8 gap-y-4" style={{ animationDelay: "450ms" }}>
-              <Link href="/#contact" className="btn btn-primary">
+            <div className="fade-up mt-9 flex flex-wrap items-center gap-x-7 gap-y-5" style={{ animationDelay: "450ms" }}>
+              <Link href="/contact" className="btn btn-primary self-start">
                 Request a Quote
                 <ArrowRight size={16} strokeWidth={1.6} />
               </Link>
@@ -87,14 +91,14 @@ export default async function ServicePage({ params }: Props) {
           </div>
         </div>
 
-        <div className="relative aspect-[4/3] overflow-hidden bg-travertine lg:aspect-auto">
+        <div className="relative aspect-[4/3] overflow-hidden border-t border-line bg-travertine lg:aspect-auto lg:border-l lg:border-t-0">
           <div className="hero-media absolute inset-0">
-            <Photo image={service.image} sizes="(min-width: 1024px) 95vw, 100vw" priority />
+            <Photo image={service.image} sizes="(min-width: 1024px) 42vw, 100vw" priority />
           </div>
         </div>
       </section>
 
-      <section data-tone="light" className="section">
+      <section data-tone="light" className="section border-t border-line bg-ivory">
         <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-0">
           <Reveal className="lg:col-span-5">
             <p className="display h-md">{service.intro}</p>
@@ -114,14 +118,15 @@ export default async function ServicePage({ params }: Props) {
         </div>
       </section>
 
+      <ServiceSpecsAndModules service={service} />
+
       {service.slug === "stainless-steel-kitchens" && <Accessories />}
-      {service.slug === "stainless-steel-kitchens" && <Materials library />}
 
       {service.slug === "glass-steel-wardrobes" && (
         <section
           data-tone="stone"
           aria-labelledby="planner-title"
-          className="section-tight bg-ivory-deep"
+          className="section-tight border-t border-line bg-ivory-deep"
         >
           <div className="shell">
             <Reveal className="grid gap-8 pb-14 lg:grid-cols-12 lg:gap-0">
@@ -145,30 +150,42 @@ export default async function ServicePage({ params }: Props) {
         </section>
       )}
 
+      <ServiceUseCasesAndFaqs
+        service={service}
+        tone={service.slug === "glass-steel-wardrobes" ? "light" : "stone"}
+      />
+
       <section
-        data-tone="light"
+        data-tone={service.slug === "glass-steel-wardrobes" ? "stone" : "light"}
         aria-label={`${service.title} gallery`}
-        className="section"
+        className={`section border-t border-line ${
+          service.slug === "glass-steel-wardrobes" ? "bg-ivory-deep" : "bg-ivory"
+        }`}
       >
         <div className="shell">
           <Reveal className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
             <h2 className="display h-lg">Gallery</h2>
-            {/* <p className="caption">
-              Concept visuals for illustration only, not completed Sahyadri Steel Studio projects.
-            </p> */}
+            <Link href="/projects" className="link-line">
+              View design directions
+              <ArrowRight size={15} strokeWidth={1.6} />
+            </Link>
           </Reveal>
           <Gallery images={service.gallery} />
         </div>
       </section>
 
+      <TrustGuarantee
+        tone={service.slug === "glass-steel-wardrobes" ? "light" : "stone"}
+      />
+
       {/* Every room's page ends on the next step, then the next room. */}
-      <section data-tone="sand" aria-labelledby="next-step-title" className="section-tight bg-travertine">
+      <section data-tone="sand" aria-labelledby="next-step-title" className="section-tight border-t border-line bg-travertine">
         <div className="shell flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
           <h2 id="next-step-title" className="display h-lg">
             Let&rsquo;s design <em>yours.</em>
           </h2>
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-            <Link href="/#contact" className="btn btn-primary">
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-5">
+            <Link href="/contact" className="btn btn-primary self-start">
               Request a Quote
               <ArrowRight size={16} strokeWidth={1.6} />
             </Link>

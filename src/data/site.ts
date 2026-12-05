@@ -1,15 +1,22 @@
+const FALLBACK_SITE_URL = "https://sahyadri.forareason.in";
+
+function resolveSiteUrl(rawUrl: string | undefined): string {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) return FALLBACK_SITE_URL;
+  const withProtocol = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+  return withProtocol.replace(/\/+$/, "");
+}
+
 export const site = {
   name: "Sahyadri Steel Studio",
   // Set NEXT_PUBLIC_SITE_URL=https://sahyadri.forareason.in in Vercel environment variables.
-  url:
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
-      : "https://sahyadri.forareason.in"),
+  url: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   whatsapp: "916362689220", // Primary WhatsApp number used across the site
   whatsappDisplay: "+91 63626 89220",
   phone: "+91 63626 89220",
-  email: "", // Hidden until Anna shares the email address
+  email: process.env.NEXT_PUBLIC_STUDIO_EMAIL ?? "",
   instagram: "https://www.instagram.com/sahyadristeelstudio/",
   instagramHandle: "@sahyadristeelstudio",
   replyPromise: "We reply within one working day.",

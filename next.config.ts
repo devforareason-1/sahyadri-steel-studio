@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   images: {
     // Unsplash and Pexels resize on their own CDNs, so a custom loader asks
     // them for each size (see src/lib/image-loader.ts) instead of spending
@@ -18,14 +19,16 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          // Stops other sites framing this one. A fuller Content-Security-Policy
-          // needs a nonce for the inline JSON-LD and hero scripts.
-          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
         ],
       },
     ];
   },
-  allowedDevOrigins: ["192.168.0.164"],
+  allowedDevOrigins: [
+    "192.168.0.164",
+    "**.run.app",
+    "**.google.com",
+    "**.googleusercontent.com",
+  ],
 };
 
 export default nextConfig;

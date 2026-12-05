@@ -2,8 +2,8 @@ import { images, type Img } from "./images";
 
 /* ── Materials and finishes ─────────────────────────────────────────── */
 
-// Finish library covering RAL solid colours, printed wood-look steel finishes,
-// and stone, concrete, steel, and glass options over stainless-steel structures.
+// Finish library covering RAL solid colours and stone, concrete, stainless-steel,
+// and glass options over stainless-steel structures.
 //
 // Solid colours use standard RAL codes with approximate sRGB hex values; physical
 // samples are always the reference. Texture swatches use Unsplash photography.
@@ -63,21 +63,6 @@ export const colourFinishes: Finish[] = [
   colour("ral-5011", "Steel blue", "RAL 5011", "#232c3f"),
 ];
 
-const wood = (id: string, name: string, photoId: string, base: string, adjust = ""): Finish => ({
-  id,
-  name,
-  family: "Wood-look on steel",
-  kind: "texture",
-  base,
-  image: photo(photoId, adjust),
-});
-
-export const woodFinishes: Finish[] = [
-  wood("ash-oak", "Ash grey oak", "1611600700192-d87eaeed4f81", "#8f7f6c"),
-  wood("natural-teak", "Natural teak", "1644931551533-02906718127f", "#8c7356"),
-  wood("smoked-walnut", "Smoked walnut", "1576092762791-dd9e2220abd1", "#4a3226"),
-  wood("wenge", "Wenge", "1546484396-fb3fc6f95f98", "#2b211d"),
-];
 
 const effect = (
   id: string,
@@ -154,12 +139,11 @@ export const hardwareFinishes: Hardware[] = [
 // Full range counts per category; keep "" until confirmed with suppliers.
 export const finishRange = {
   colours: "",
-  wood: "",
   effects: "",
 };
 
-export const findFinish = (id: string) =>
-  [...colourFinishes, ...woodFinishes, ...effectFinishes].find((f) => f.id === id)!;
+export const findFinish = (id: string): Finish | undefined =>
+  [...colourFinishes, ...effectFinishes].find((f) => f.id === id);
 
 /* ── Kitchen accessories ────────────────────────────────────────────── */
 
@@ -186,6 +170,35 @@ export type Metric = {
 // Empty array hides the metrics section until verified studio numbers are confirmed.
 export const metrics: Metric[] = [];
 
+/* ── Buyer trust assurances ──────────────────────────────────────────── */
+
+export type TrustAssurance = {
+  number: string;
+  title: string;
+  detail: string;
+};
+
+export const trustAssurances: TrustAssurance[] = [
+  {
+    number: "01",
+    title: "304-grade stainless steel & monsoon resistance",
+    detail:
+      "Every structural carcass, shelf, and wet-zone box is fabricated in corrosion-resistant 304-grade stainless steel—protecting against Udupi coastal salt air, Malnad monsoon humidity, sink leaks, and termites.",
+  },
+  {
+    number: "02",
+    title: "Warranty & local after-sales support",
+    detail:
+      "Branded soft-close runners, hinges, and sliding channels from Hettich, Häfele, and Aristo carry manufacturer warranties backed by direct alignment and servicing from our Shivamogga and Udupi teams.",
+  },
+  {
+    number: "03",
+    title: "Physical sample & hardware sign-off",
+    detail:
+      "Before fabrication starts, test actual steel door weight, soft-close tension, glass tints, and true RAL paint plaques in our Shivamogga studio or during an Udupi consultation.",
+  },
+];
+
 /* ── Testimonials ───────────────────────────────────────────────────── */
 
 export type Testimonial = {
@@ -196,7 +209,7 @@ export type Testimonial = {
   sample?: boolean;
 };
 
-// Empty array hides the testimonials section until approved client reviews are added.
+// Hidden on the homepage until verified homeowner reviews are provided.
 export const testimonials: Testimonial[] = [];
 
 /* ── Partner brands ─────────────────────────────────────────────────── */

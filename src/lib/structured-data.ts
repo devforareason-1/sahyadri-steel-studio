@@ -14,7 +14,7 @@ export function businessJsonLd(description: string) {
     name: site.name,
     url,
     description,
-    image: `${url}opengraph-image`,
+    image: `${url}images/kitchen-preview/kitchen.jpg`,
     ...optional("telephone", site.phone),
     ...optional("email", site.email),
     sameAs: [site.instagram],

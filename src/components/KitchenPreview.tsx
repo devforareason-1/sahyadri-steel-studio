@@ -1,6 +1,9 @@
 /* eslint-disable @next/next/no-img-element -- layers of one composite, kept pixel-aligned at the box's size */
 import type { CSSProperties } from "react";
 import type { Finish, Hardware } from "@/data/content";
+import type { KitchenFinish } from "@/lib/finish";
+
+export type { KitchenFinish };
 
 // A real photograph of a kitchen, with the chosen finishes laid over its doors,
 // backsplash and worktop. Each region has a shade map taken from the photograph,
@@ -11,14 +14,8 @@ const WIDTH = 1600;
 const HEIGHT = 1061;
 const LAYERS = "/images/kitchen-preview";
 
-export type KitchenFinish = { fronts: Finish; worktop: Finish; hardware: Hardware; gloss: boolean };
-
 // How wide one tile of each texture sits on the doors, as a share of the picture.
 const TILE: Record<string, number> = {
-  "ash-oak": 36,
-  "natural-teak": 36,
-  "smoked-walnut": 36,
-  wenge: 36,
   statuario: 46,
   "nero-marquina": 40,
   travertine: 17,
@@ -73,9 +70,9 @@ function Region({
     >
       <div className="absolute inset-0" style={look} />
       {sheen && <div className="absolute inset-0 mix-blend-screen" style={{ background: sheen }} />}
-      <img src={`${LAYERS}/${name}.webp`} alt="" loading="lazy" className="absolute inset-0 h-full w-full mix-blend-multiply" />
+      <img src={`${LAYERS}/${name}.webp`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full mix-blend-multiply" />
       {reflect > 0 && (
-        <img src={`${LAYERS}/${name}.webp`} alt="" loading="lazy" className="absolute inset-0 h-full w-full mix-blend-screen" style={{ opacity: reflect }} />
+        <img src={`${LAYERS}/${name}.webp`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full mix-blend-screen" style={{ opacity: reflect }} />
       )}
     </div>
   );
@@ -134,7 +131,7 @@ export default function KitchenPreview({ pick }: { pick: KitchenFinish }) {
   const shinyTop = ["statuario", "nero-marquina", "brushed-steel"].includes(worktop.id);
   return (
     <div className="relative aspect-[1600/1061] overflow-hidden bg-travertine">
-      <img src={`${LAYERS}/kitchen.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full" />
+      <img src={`${LAYERS}/kitchen.jpg`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full" />
       <Region name="splash" look={material(worktop)} />
       <Region name="top" look={material(worktop, 5)} sheen={shinyTop ? SHEEN : undefined} />
       <Region name="edge" look={material(worktop)} />

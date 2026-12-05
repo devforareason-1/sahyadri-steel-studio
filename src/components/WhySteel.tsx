@@ -11,7 +11,12 @@ const reasons = [
 // largest type on the page after the film: a schedule of reasons in big letters.
 export default function WhySteel() {
   return (
-    <section id="why-steel" aria-labelledby="why-steel-title" className="section">
+    <section
+      id="why-steel"
+      data-tone="light"
+      aria-labelledby="why-steel-title"
+      className="section border-b border-line bg-ivory"
+    >
       <div className="shell">
         <Reveal>
           <h2 id="why-steel-title" className="display h-md">
@@ -19,11 +24,11 @@ export default function WhySteel() {
           </h2>
         </Reveal>
 
-        <dl className="mt-10 lg:mt-14">
+        <dl className="mt-10 border-b border-steel-line lg:mt-14">
           {reasons.map((r) => (
             <Reveal
               key={r.title}
-              className="grid gap-x-6 gap-y-3 border-t border-line-strong py-6 lg:grid-cols-12 lg:items-baseline lg:py-8"
+              className="grid gap-x-6 gap-y-3 border-t border-steel-line py-6 lg:grid-cols-12 lg:items-baseline lg:py-8"
             >
               <dt className={`display lg:col-span-8 ${r.lead ? "h-peak" : "h-lg"}`}>
                 {r.lead ? <em>{r.title}</em> : r.title}

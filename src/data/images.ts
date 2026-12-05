@@ -61,18 +61,6 @@ export const images = {
     src: unsplash("photo-1676907229752-ac14b0152b92"),
     alt: "Looking down into a deep drawer fitted with a metal plate, bowl and cup organiser",
   },
-  cutleryDrawer: {
-    src: "",
-    alt: "Stainless-steel cutlery and spoon organiser in a top drawer",
-  },
-  tallUnit: {
-    src: "",
-    alt: "Stainless-steel tall pantry pull-out, open, with dabbas and oil bottles",
-  },
-  cornerUnit: {
-    src: "",
-    alt: "Stainless-steel corner carousel swung out of a base cabinet",
-  },
 
   kitchenGlossGrey: {
     src: unsplash("photo-1682662045846-77f6e1ce55b4"),
@@ -100,44 +88,42 @@ export const images = {
     ratio: 2 / 3,
   },
 
-  /* Kitchen accessories. Supplied by the studio from its brochure and suppliers,
-     not stock: confirm the right to use each before launch, or replace it with
-     the studio's own photograph. */
+  /* Kitchen accessories: uniform 800x1000 (4:5) stainless-steel studio visuals. */
   accessoryBottles: {
     src: "/images/accessories/bottle-pullout.jpg",
-    alt: "Slim bottle pull-out drawn out of a base cabinet, holding spices and oils",
+    alt: "Slim 304 stainless-steel bottle and spice pull-out rack drawn out of a matte charcoal base cabinet",
   },
   accessoryCarousel: {
     src: "/images/accessories/corner-carousel.jpg",
-    alt: "Corner carousel swung out of a cabinet, its trays holding steel vessels",
+    alt: "Two-tier brushed stainless-steel corner carousel swung out of a matte graphite kitchen cabinet holding steel pots",
   },
   accessoryTandem: {
     src: "/images/accessories/tandem-box.jpg",
-    alt: "Deep steel tandem drawer box, fully open",
+    alt: "Deep brushed stainless-steel tandem drawer box pulled open in a dark charcoal steel cabinet, holding pressure cookers and pans",
   },
   accessoryIroning: {
     src: "/images/accessories/ironing-table.jpg",
-    alt: "Ironing board pulled out of a drawer on steel runners, under a stone counter",
+    alt: "Compact fold-out ironing board extending on stainless-steel telescopic runners from a matte ivory steel utility cabinet",
   },
   accessoryDrawer: {
     src: "/images/accessories/drawers.jpg",
-    alt: "Two slim-sided white drawer systems, one with a raised inner gallery rail",
+    alt: "Slim-sided matte ivory and brushed stainless-steel kitchen drawers open to reveal gallery rails",
   },
   accessoryLeMans: {
     src: "/images/accessories/lemans-corner.jpg",
-    alt: "LeMans corner unit swung out of a base cabinet, its two curved trays holding steel bowls",
+    alt: "Dual-tier brushed stainless-steel LeMans blind-corner trays swung out of a matte graphite cabinet holding steel bowls",
   },
   accessoryWicker: {
     src: "/images/accessories/wicker-baskets.jpg",
-    alt: "Three pull-out wicker baskets in a base unit, holding vegetables and apples",
+    alt: "Three aerated pull-out pantry baskets on brushed stainless-steel runners inside a matte taupe steel cabinet frame",
   },
   accessoryCutlery: {
     src: "/images/accessories/pvc-cutlery.jpg",
-    alt: "Open drawer with a grey divided tray holding cutlery and kitchen tools",
+    alt: "Open stainless-steel drawer with a dark anthracite divided tray holding steel spoons, forks and ladles",
   },
   accessoryBin: {
     src: "/images/accessories/waste-bin.jpg",
-    alt: "Stainless-steel waste bin fixed inside a cabinet door, its lid lifted",
+    alt: "Brushed 304 stainless-steel waste bin mounted inside a matte warm cream under-sink steel cabinet door with lift-lid arm",
   },
 
   /* Wardrobes */
@@ -213,8 +199,8 @@ export const images = {
 
   /* The studio */
   studioSamples: {
-    src: unsplash("photo-1763076470404-23554ef26747"),
-    alt: "Sample board of a graphite lacquer front with a steel handle, marble, stone and fabric",
+    src: "/images/studio/material-trio.jpg",
+    alt: "Curated architectural sample trio of brushed stainless steel, warm wood-grain finish plaque, and honed white marble in natural daylight",
   },
   processSwatches: {
     src: unsplash("photo-1667400104764-a5fd01a919b0"),

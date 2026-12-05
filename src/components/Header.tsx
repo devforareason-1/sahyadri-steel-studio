@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { navigation } from "@/data/navigation";
 import { services } from "@/data/services";
-import { site, whatsappUrl } from "@/data/site";
+import { site, whatsappLink, whatsappUrl } from "@/data/site";
+import { buildFinishWhatsappMessage } from "@/lib/finish";
+import { useFinish } from "./FinishContext";
 import Wordmark from "./Wordmark";
 
 // The navigation entry that opens the list of the four solution pages.
@@ -14,41 +16,12 @@ const SOLUTIONS_ITEM = "Spaces";
 
 export default function Header() {
   const pathname = usePathname();
+  const { pick, hasCustomized } = useFinish();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [veiled, setVeiled] = useState(false);
-  const [nameGone, setNameGone] = useState(false);
   const [solutionsOpen, setSolutionsOpen] = useState(false);
   const solutionsRef = useRef<HTMLLIElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
-
-  // The home page opens on its dark film, so the header sits transparently over
-  // it until the visitor scrolls. Every other page has a solid header.
-  const hasHero = pathname === "/";
-
-  // Over a hero the header stays dark until the hero has scrolled out from
-  // under it. Once the hero starts to move, a dark veil keeps its content from
-  // showing through the nav.
-  useEffect(() => {
-    const onScroll = () => {
-      const hero = document.querySelector("[data-hero]");
-      const height = headerRef.current?.offsetHeight ?? 0;
-      setScrolled(
-        hero ? hero.getBoundingClientRect().bottom <= height + 1 : window.scrollY > 24
-      );
-      setVeiled(hero ? hero.getBoundingClientRect().top < -24 : false);
-      // The home page's hero carries the studio's name itself, so the logo here
-      // waits until that has left: scrolled past, or faded out by 420px.
-      const name = document.querySelector("[data-hero-name]");
-      setNameGone(
-        !name || name.getBoundingClientRect().bottom <= height || window.scrollY >= 420
-      );
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
 
   useEffect(() => {
     if (!solutionsOpen) return;
@@ -105,41 +78,31 @@ export default function Header() {
     };
   }, [menuOpen]);
 
-  const transparent = hasHero && !scrolled && !menuOpen;
-  const logoHidden = pathname === "/" && !nameGone && !menuOpen;
-  const isCurrent = (href: string) => !href.includes("#") && href === pathname;
+  const quoteHref = pathname === "/" ? "/#contact" : "/contact";
+  const isCurrent = (href: string) =>
+    (!href.includes("#") && href === pathname) ||
+    (href.startsWith("/#") && href.replace("/#", "/") === pathname);
 
   return (
     <header
       ref={headerRef}
-      // No backdrop-filter while the menu is open: it would become the
-      // containing block for the fixed menu panel and collapse it.
-      data-solid={transparent || menuOpen ? undefined : ""}
-      className={`site-header fixed inset-x-0 top-0 z-50 ${
-        transparent
-          ? `on-dark border-b text-ivory ${
-              veiled ? "border-ivory/10 bg-[#2b211b]/85 backdrop-blur-md" : "border-transparent"
-            }`
-          : menuOpen
-            ? "border-b border-line bg-ivory text-graphite"
-            : "border-b border-line bg-ivory/90 text-graphite backdrop-blur-md"
+      data-solid=""
+      className={`site-header fixed inset-x-0 top-0 z-50 border-b border-line text-graphite ${
+        menuOpen ? "bg-ivory" : "bg-ivory/95 backdrop-blur-md"
       }`}
     >
-      <div className="shell flex h-[var(--header-height)] items-center justify-between gap-6">
+      <div className="shell flex h-[var(--header-height)] items-center justify-between gap-2 sm:gap-6">
         <Link
           href="/"
           aria-label="Sahyadri Steel Studio, home"
-          tabIndex={logoHidden ? -1 : undefined}
-          className={`relative z-10 shrink-0 py-1 transition-opacity duration-500 ${
-            logoHidden ? "header-wordmark" : ""
-          }`}
+          className="relative z-10 shrink-0 py-1"
           onClick={() => setMenuOpen(false)}
         >
           <Wordmark />
         </Link>
 
-        <nav aria-label="Main" className={`hidden lg:block ${transparent && !veiled ? "hero-nav" : ""}`}>
-          <ul className="flex items-center gap-6 text-[14px] xl:gap-7">
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-5 text-[14px] font-medium xl:gap-7">
             {navigation.map((item) =>
               item.label === SOLUTIONS_ITEM ? (
                 <li key={item.label} ref={solutionsRef} className="relative">
@@ -148,9 +111,7 @@ export default function Header() {
                     aria-expanded={solutionsOpen}
                     aria-controls="solutions-menu"
                     onClick={() => setSolutionsOpen((open) => !open)}
-                    className={`nav-link inline-flex items-center gap-1 transition-[color,opacity] duration-500 ${
-                      transparent ? "opacity-90 hover:opacity-100" : ""
-                    }`}
+                    className="nav-link inline-flex items-center gap-1 whitespace-nowrap text-graphite transition-colors hover:text-champagne-ink"
                   >
                     Solutions
                     <ChevronDown size={14} strokeWidth={1.6} aria-hidden="true" />
@@ -165,7 +126,7 @@ export default function Header() {
                         <Link
                           href={`/services/${s.slug}`}
                           onClick={() => setSolutionsOpen(false)}
-                          className="block px-3 py-3 text-graphite! hover:bg-ivory-deep"
+                          className="block px-3 py-3 text-graphite hover:bg-ivory-deep"
                         >
                           {s.title}
                         </Link>
@@ -175,7 +136,7 @@ export default function Header() {
                       <Link
                         href={item.href}
                         onClick={() => setSolutionsOpen(false)}
-                        className="block border-t border-line px-3 py-3 text-graphite! hover:bg-ivory-deep"
+                        className="block border-t border-line px-3 py-3 text-graphite hover:bg-ivory-deep"
                       >
                         All spaces
                       </Link>
@@ -183,31 +144,28 @@ export default function Header() {
                   </ul>
                 </li>
               ) : (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  aria-current={isCurrent(item.href) ? "page" : undefined}
-                  className={`nav-link transition-[color,opacity] duration-500 ${
-                    transparent ? "opacity-90 hover:opacity-100" : ""
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              </li>
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
+                    aria-current={isCurrent(item.href) ? "page" : undefined}
+                    className="nav-link whitespace-nowrap text-graphite transition-colors hover:text-champagne-ink"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
               )
             )}
           </ul>
         </nav>
 
-        <div className="relative z-10 flex items-center gap-3">
+        <div className="relative z-10 flex items-center gap-2 sm:gap-3">
           <Link
-            href="/#contact"
-            className={`btn btn-sm px-4 sm:px-[18px] ${
-              transparent ? "btn-outline-light" : "btn-primary"
-            }`}
+            href={quoteHref}
+            onClick={() => setMenuOpen(false)}
+            className="btn btn-primary btn-sm whitespace-nowrap px-3 sm:px-5"
           >
             <span className="sm:hidden">Quote</span>
-            <span className="hidden sm:inline">Request a Quote</span>
+            <span className="hidden sm:inline">Request Quote</span>
           </Link>
 
           <button
@@ -217,9 +175,7 @@ export default function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
-            className={`menu-toggle flex h-11 w-11 items-center justify-center border transition-colors lg:hidden ${
-              transparent ? "border-ivory/40" : "border-line-strong"
-            }`}
+            className="menu-toggle flex h-11 w-11 items-center justify-center border border-line-strong text-graphite transition-colors hover:border-graphite lg:hidden"
           >
             {menuOpen ? <X size={19} strokeWidth={1.5} /> : <Menu size={19} strokeWidth={1.5} />}
           </button>
@@ -269,15 +225,19 @@ export default function Header() {
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <Link
-              href="/#contact"
+              href={quoteHref}
               onClick={() => setMenuOpen(false)}
               className="btn btn-primary"
             >
-              Request a Quote
+              Request Quote
               <ArrowRight size={16} />
             </Link>
             <a
-              href={whatsappUrl}
+              href={
+                hasCustomized
+                  ? whatsappLink(buildFinishWhatsappMessage(pick))
+                  : whatsappUrl
+              }
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-outline"

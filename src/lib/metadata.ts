@@ -7,6 +7,14 @@ export const homeTitle = "Sahyadri Steel Studio | Steel Kitchens, Shivamogga & U
 export const homeDescription =
   "Women-led design studio for stainless-steel kitchens, glass-and-steel wardrobes and vanities, with no wood anywhere. Studios in Shivamogga and Udupi.";
 
+export const defaultOgImage = {
+  url: "/images/kitchen-preview/kitchen.jpg",
+  width: 1600,
+  height: 1061,
+  type: "image/jpeg",
+  alt: "Monsoon-proof stainless-steel kitchen with matte shutters and stone worktop by Sahyadri Steel Studio",
+};
+
 // Next.js replaces nested metadata (openGraph, twitter) per page instead of
 // merging it, so every page builds its full set here. Otherwise a page would
 // show the home page's title and description when its link is shared.
@@ -15,11 +23,13 @@ export function pageMetadata({
   description,
   path,
   absoluteTitle = false,
+  image = defaultOgImage,
 }: {
   title: string; // without the studio's name; the layout's template adds it
   description: string; // about 150 characters, written for the search result
   path: string; // e.g. "/services/vanity-units"
   absoluteTitle?: boolean; // true when the title already names the studio
+  image?: typeof defaultOgImage;
 }): Metadata {
   const fullTitle = absoluteTitle ? title : `${title} | ${site.name}`;
   return {
@@ -33,11 +43,13 @@ export function pageMetadata({
       title: fullTitle,
       description,
       url: path,
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
+      images: [image.url],
     },
   };
 }

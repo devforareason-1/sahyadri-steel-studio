@@ -22,9 +22,9 @@ export default function Testimonials() {
   return (
     <section
       id="testimonials"
-      data-tone="light"
+      data-tone="stone"
       aria-labelledby="testimonials-title"
-      className="section"
+      className="section bg-ivory-deep"
     >
       <div className="shell grid gap-8 lg:grid-cols-12 lg:gap-0">
         <Reveal className="lg:col-span-3">

@@ -10,6 +10,7 @@ export default function Photo({
   image,
   sizes,
   priority = false,
+  loading,
   quality = 80,
   fit = "cover",
   className = "",
@@ -17,6 +18,7 @@ export default function Photo({
   image: Img;
   sizes: string;
   priority?: boolean;
+  loading?: "eager" | "lazy";
   quality?: 60 | 70 | 75 | 80; // must be listed in images.qualities in next.config.ts
   fit?: "cover" | "contain";
   className?: string;
@@ -51,7 +53,9 @@ export default function Photo({
       fill
       sizes={sizes}
       priority={priority}
+      loading={priority ? undefined : loading ?? "lazy"}
       quality={quality}
+      unoptimized={image.src.startsWith("/")}
       onError={() => setFailed(true)}
       className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`}
     />
