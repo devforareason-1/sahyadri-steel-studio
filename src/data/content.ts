@@ -227,7 +227,6 @@ export type Partner = {
 export const partners: Partner[] = [
   { name: "Hettich", offer: "Drawer systems & hinges", logo: "/images/partners/hettich.svg", logoSize: [411, 257], logoScale: 1.35 },
   { name: "Häfele", offer: "Kitchen & wardrobe fittings", logo: "/images/partners/hafele.svg", logoSize: [893, 153], logoScale: 0.6 },
-  { name: "CenturyPly", offer: "Boards & panels", logo: "/images/partners/centuryply.png", logoSize: [404, 180], logoScale: 1.2 },
   { name: "Aristo", offer: "Sliding wardrobe systems", logo: "/images/partners/aristo.png", logoSize: [3246, 881], logoScale: 0.75, logoOnDark: true },
   { name: "Carysil", offer: "Sinks & kitchen appliances", logo: "/images/partners/carysil.svg", logoSize: [278, 26], logoScale: 0.45 },
   { name: "Cromatica", offer: "Stainless-steel kitchens & wardrobes", logo: "/images/partners/cromatica.png", logoSize: [1416, 230], logoScale: 0.75 },

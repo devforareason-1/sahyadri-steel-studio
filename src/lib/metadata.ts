@@ -12,7 +12,7 @@ export const defaultOgImage = {
   width: 1600,
   height: 1061,
   type: "image/jpeg",
-  alt: "Monsoon-proof stainless-steel kitchen with matte shutters and stone worktop by Sahyadri Steel Studio",
+  alt: "A matte-shuttered kitchen with a stone worktop, illustrating the finishes Sahyadri Steel Studio works in",
 };
 
 // Next.js replaces nested metadata (openGraph, twitter) per page instead of

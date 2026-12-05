@@ -1,5 +1,20 @@
 import { locations, site } from "@/data/site";
 
+// schema.org takes one number per telephone; data/site.ts may list several
+// separated by "/", so the first is used.
+function primaryPhone(phone: string) {
+  return (phone.split("/")[0] ?? "").trim();
+}
+
+// "13.93° N, 75.57° E" → GeoCoordinates, or nothing if it doesn't parse.
+function geo(coordinates: string) {
+  const m = coordinates.match(/([\d.]+)°\s*([NS]),\s*([\d.]+)°\s*([EW])/);
+  if (!m) return {};
+  const latitude = Number(m[1]) * (m[2] === "S" ? -1 : 1);
+  const longitude = Number(m[3]) * (m[4] === "W" ? -1 : 1);
+  return { geo: { "@type": "GeoCoordinates", latitude, longitude } };
+}
+
 // schema.org description of the studio for search engines: the business,
 // with each studio as a department. Address lines, phone numbers and hours
 // are included only once they are filled in data/site.ts.
@@ -14,8 +29,9 @@ export function businessJsonLd(description: string) {
     name: site.name,
     url,
     description,
-    image: `${url}images/kitchen-preview/kitchen.jpg`,
-    ...optional("telephone", site.phone),
+    // No image until there is a photograph of the studio's own work: the
+    // current kitchen photographs are stock and must not be presented as ours.
+    ...optional("telephone", primaryPhone(site.phone)),
     ...optional("email", site.email),
     sameAs: [site.instagram],
     areaServed: locations.map((loc) => loc.city),
@@ -31,8 +47,10 @@ export function businessJsonLd(description: string) {
         addressRegion: loc.region,
         addressCountry: "IN",
       },
-      ...optional("telephone", loc.phone || site.phone),
-      ...optional("openingHours", loc.hours),
+      ...optional("telephone", primaryPhone(loc.phone || site.phone)),
+      ...optional("openingHours", loc.schemaHours),
+      ...optional("hasMap", loc.mapUrl),
+      ...geo(loc.coordinates),
     })),
   };
 }

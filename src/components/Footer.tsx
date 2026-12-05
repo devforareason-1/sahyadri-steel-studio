@@ -89,11 +89,14 @@ export default function Footer() {
 
             <Column title="Contact">
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={`${linkClass} flex-wrap gap-x-1.5`}>
-                WhatsApp <span className="whitespace-nowrap">{site.whatsappDisplay}</span>
+                WhatsApp
+                {site.whatsappDisplay !== site.phone && (
+                  <span className="whitespace-nowrap">{site.whatsappDisplay}</span>
+                )}
               </a>
               {site.phone && (
-                <a href={telLink(site.phone)} className={linkClass}>
-                  {site.phone}
+                <a href={telLink(site.phone)} className={`${linkClass} flex-wrap gap-x-1.5`}>
+                  Call <span className="whitespace-nowrap">{site.phone}</span>
                 </a>
               )}
               {site.email && (

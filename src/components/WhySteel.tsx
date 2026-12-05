@@ -3,7 +3,7 @@ import Reveal from "./Reveal";
 const reasons = [
   { title: "No wood.", text: "Steel carcasses and fittings throughout, so nothing swells, warps or rots.", lead: true },
   { title: "Water & steam.", text: "Made for sinks, monsoons and bathrooms that never quite dry." },
-  { title: "Termites & fire.", text: "Nothing for pests to eat, and a material that will not burn." },
+  { title: "Termites & fire.", text: "Nothing for pests to eat, and a carcass that will not feed a fire." },
   { title: "Wipe-clean.", text: "Non-porous surfaces with no grain for food or damp to settle in." },
 ];
 

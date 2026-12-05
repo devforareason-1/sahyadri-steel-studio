@@ -1,12 +1,20 @@
 import { NextResponse } from "next/server";
 import { isValidEmail, isValidPhone, normalisePhone } from "@/lib/enquiry";
-import { locations, site } from "@/data/site";
+import { locations } from "@/data/site";
 
 // Receives the quote / consultation enquiry form, validates all inputs, assigns
 // a reference ID, and delivers via configured server channels (Resend email API
 // when RESEND_API_KEY + ENQUIRY_TO_EMAIL are present, and/or Google Apps Script).
 
 export const dynamic = "force-dynamic";
+
+// The Google Apps Script that writes enquiries to the sheet. It lives here,
+// not in data/site.ts, because site.ts is bundled into the browser and anyone
+// holding this URL can post to the sheet directly. Set FORM_ENDPOINT in
+// Vercel; the fallback keeps the form working until then.
+const FALLBACK_FORM_ENDPOINT =
+  "https://script.google.com/macros/s/AKfycbwICyZcW_1KM8eMQ0oS_SZ2c1VsYBxZPXVId6-vXBFKa2A-p5nb90Z_Pl2MEy5fU3Wz/exec";
+const formEndpoint = () => process.env.FORM_ENDPOINT?.trim() || FALLBACK_FORM_ENDPOINT;
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
@@ -133,7 +141,7 @@ async function sendViaResend(payload: DeliveryInput) {
 }
 
 async function sendViaWebhook(payload: DeliveryInput) {
-  const endpoint = process.env.FORM_ENDPOINT?.trim() || site.formEndpoint;
+  const endpoint = formEndpoint();
   if (!endpoint) return { attempted: false, ok: false };
 
   const fields = new URLSearchParams({
@@ -233,7 +241,7 @@ export async function POST(request: Request) {
   };
 
   const hasEmailChannel = Boolean(process.env.RESEND_API_KEY?.trim() && process.env.ENQUIRY_TO_EMAIL?.trim());
-  const hasWebhookChannel = Boolean(process.env.FORM_ENDPOINT?.trim() || site.formEndpoint);
+  const hasWebhookChannel = Boolean(formEndpoint());
 
   if (!hasEmailChannel && !hasWebhookChannel) {
     return NextResponse.json(

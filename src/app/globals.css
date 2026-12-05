@@ -234,6 +234,23 @@
   text-transform: uppercase;
 }
 
+/* Folio: the label row that opens a section (components/Folio.tsx). A
+   hairline above, the label and its note in the figure face. */
+.folio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.875rem;
+  border-top: 1px solid currentColor;
+  border-top-color: color-mix(in srgb, currentColor 25%, transparent);
+  padding-top: 0.875rem;
+  font-family: var(--font-figure), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
 .lede {
   font-size: clamp(1.125rem, 1.45vw, 1.3125rem);
   line-height: 1.55;

@@ -20,9 +20,6 @@ export const site = {
   instagram: "https://www.instagram.com/sahyadristeelstudio/",
   instagramHandle: "@sahyadristeelstudio",
   replyPromise: "We reply within one working day.",
-  // Google Apps Script endpoint for the enquiry form
-  formEndpoint:
-    "https://script.google.com/macros/s/AKfycbwICyZcW_1KM8eMQ0oS_SZ2c1VsYBxZPXVId6-vXBFKa2A-p5nb90Z_Pl2MEy5fU3Wz/exec",
   // Apps Script endpoint does not accept file uploads; reference images go via WhatsApp
   formAcceptsFiles: false,
 };
@@ -37,7 +34,10 @@ export type StudioLocation = {
   welcome: string;
   coordinates: string;
   address: string;
-  hours: string;
+  hours: string; // as shown to visitors
+  // The same hours in schema.org form for search engines, e.g. "Mo-Sa 10:00-19:30".
+  // Left empty until the open days are confirmed; it is omitted while empty.
+  schemaHours: string;
   phone: string;
   whatsapp: string;
   mapUrl: string;
@@ -55,6 +55,7 @@ export const locations: StudioLocation[] = [
     address:
       "Karnataka Sangha Building, 1st floor, Bengaluru - Honnavar Rd, opp. South Indian Bank, Shivamogga, Karnataka 577201",
     hours: "10:00 AM – 7:30 PM",
+    schemaHours: "",
     phone: "+91 63626 89220 / +91 94481 20144",
     whatsapp: "", // Falls back to site.whatsapp automatically
     mapUrl: "https://maps.app.goo.gl/244m91UGXWSyZP797",
@@ -70,6 +71,7 @@ export const locations: StudioLocation[] = [
     coordinates: "13.34° N, 74.75° E",
     address: "", // Hidden until Udupi street address is shared
     hours: "10:00 AM – 7:30 PM",
+    schemaHours: "",
     phone: "+91 63626 89220 / +91 94481 20144",
     whatsapp: "", // Falls back to site.whatsapp automatically
     mapUrl: "", // Hidden until Udupi Google Maps link is shared

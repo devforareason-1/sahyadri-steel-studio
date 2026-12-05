@@ -96,7 +96,7 @@ export const services: Service[] = [
       {
         title: "Swollen sink-unit replacements",
         context: "Shivamogga & Udupi kitchen renovations",
-        text: "Many homes call us when an under-sink plywood cabinet swells or smells after a minor trap leak. Replacing it with sealed stainless steel stops rot permanently.",
+        text: "Many homes call us when an under-sink plywood cabinet swells or smells after a minor trap leak. Replacing it with sealed stainless steel takes rot out of the cabinet altogether.",
       },
       {
         title: "Compact apartments needing tall pantry reach",
@@ -113,7 +113,7 @@ export const services: Service[] = [
       {
         question: "Does it clang or sound loud when shutting drawers?",
         answer:
-          "No. Our double-skinned carcasses use acoustic damping and pair with Hettich or Häfele soft-close runners and hydraulic hinges, so doors and heavy vessel drawers glide shut quietly.",
+          "No. Our carcasses pair with Hettich or Häfele soft-close runners and hydraulic hinges, so doors and heavy vessel drawers close slowly and quietly instead of clanging shut.",
       },
       {
         question: "Can steel cabinets be fitted over an existing granite counter and brick platform?",
@@ -136,7 +136,7 @@ export const services: Service[] = [
     title: "Glass & Steel Wardrobes",
     kicker: "Order, behind glass",
     summary:
-      "Wardrobes in glass and steel: sliding or hinged shutters, lit interiors and steel fittings that never warp.",
+      "Wardrobes in glass and steel: sliding or hinged shutters, lit interiors and steel fittings that will not warp with the monsoon.",
     searchDescription:
       "Glass and steel wardrobes in Shivamogga and Udupi, with sliding or hinged shutters, lit interiors and steel fittings that never swell or warp.",
     intro:

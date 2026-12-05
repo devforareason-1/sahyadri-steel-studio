@@ -52,7 +52,8 @@ export default function Photo({
       alt={image.alt}
       fill
       sizes={sizes}
-      priority={priority}
+      preload={priority}
+      fetchPriority={priority ? "high" : undefined}
       loading={priority ? undefined : loading ?? "lazy"}
       quality={quality}
       unoptimized={image.src.startsWith("/")}

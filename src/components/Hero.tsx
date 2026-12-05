@@ -280,7 +280,7 @@ export default function Hero() {
         <motion.div style={{ scale: photoScale, y: photoY }} className="absolute inset-0">
           <Frame>
             <div className="absolute inset-0 brightness-[0.4]">
-              <Kitchen />
+              <Kitchen priority />
             </div>
             <div aria-hidden="true" className="absolute inset-0 bg-[rgb(43_33_27/0.88)]" />
 
