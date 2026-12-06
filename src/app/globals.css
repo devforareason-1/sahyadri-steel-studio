@@ -624,6 +624,120 @@ html[data-film-seen] .hero-scene h1 {
   letter-spacing: 0.2em;
 }
 
+/* The home page's loading screen (Hero.tsx): a kitchen drawn in hairlines,
+   its pendants lighting, a caption of three verbs, then a fade into the film. */
+.hero-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity 700ms var(--ease-out),
+    visibility 0s linear 700ms;
+}
+
+.hero-loader-lines {
+  opacity: 0.6;
+}
+
+.hero-loader-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hero-loader-draw 750ms cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+/* Shades draw, then fill with light when their pendant switches on. */
+.hero-loader-shade {
+  fill: rgb(255 214 160 / 0);
+  animation:
+    hero-loader-draw 500ms cubic-bezier(0.45, 0, 0.2, 1) both,
+    hero-loader-lit 500ms var(--ease-out) both;
+}
+
+.hero-loader-glow {
+  opacity: 0;
+  animation: hero-loader-glow 700ms var(--ease-out) both;
+}
+
+.hero-loader-word {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: hero-loader-word 800ms var(--ease-out) both;
+}
+
+.hero-loader-word-last {
+  animation-name: hero-loader-word-stay;
+}
+
+.hero-loader[data-state="leaving"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero-loader[data-state="leaving"] .hero-loader-scene {
+  transform: scale(1.04);
+  transition: transform 700ms var(--ease-out);
+}
+
+.hero-loader[data-state="off"],
+html[data-film-seen] .hero-loader {
+  display: none;
+}
+
+@keyframes hero-loader-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hero-loader-lit {
+  to {
+    fill: rgb(255 214 160 / 0.9);
+    stroke: rgb(255 214 160);
+  }
+}
+
+@keyframes hero-loader-glow {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-loader-word {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  25%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes hero-loader-word-stay {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-loader {
+    display: none;
+  }
+}
+
 .site-header {
   transition:
     background-color 500ms var(--ease-out),
@@ -674,4 +788,30 @@ html[data-film-seen] .hero-scene h1 {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
+}
+
+/* Over the home page's film (Header.tsx sets data-over-hero while a dark hero
+   is under it) the header clears, so the film fills the whole screen; it turns
+   solid again once the page scrolls past. Unlayered, to win over the header's
+   own background utilities. */
+.site-header[data-over-hero] {
+  background-color: transparent;
+  background-image: linear-gradient(rgb(43 33 27 / 0.55), transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  color: var(--ivory);
+}
+
+.site-header[data-over-hero] .nav-link,
+.site-header[data-over-hero] .menu-toggle {
+  color: var(--ivory);
+}
+
+.site-header[data-over-hero] .nav-link:hover {
+  color: var(--champagne);
+}
+
+.site-header[data-over-hero] .menu-toggle {
+  border-color: rgb(245 239 230 / 0.4);
 }

@@ -45,11 +45,30 @@ the Worker's *Variables and Secrets*:
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Build | The site's address, e.g. `https://sahyadristeelstudio.com` (no trailing slash). Used by the sitemap, robots.txt and link previews. |
 | `NEXT_PUBLIC_STUDIO_EMAIL` | Build | The email shown on the site. |
-| `FORM_ENDPOINT` | Secret | The Google Apps Script that records enquiries in the sheet. |
+| `FORM_ENDPOINT` | Secret | The `/exec` URL of the Google Apps Script that records enquiries in the sheet. |
+| `FORM_SECRET` | Secret | A long random string, the same as the script's `FORM_SECRET` property. |
 | `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL` | Secret | Optional: also email each enquiry through Resend. |
 
 Deploys keep the variables set in the dashboard (`--keep-vars`). For local
 values, use `.env.local`; it is not committed.
+
+**Enquiry form.** Enquiries go to a Google Sheet through the Apps Script in
+`scripts/enquiry-sheet.gs`, which can also email the studio. To set it up:
+
+1. Open the sheet → Extensions → Apps Script, and replace the code with
+   `scripts/enquiry-sheet.gs`.
+2. Project Settings → Script properties: add `FORM_SECRET` (a long random
+   string) and, optionally, `NOTIFY_EMAIL`.
+3. Deploy → New deployment → Web app, execute as *Me*, access *Anyone*.
+   Approve the permissions and copy the `/exec` URL.
+4. In Cloudflare (the Worker → Settings → Variables and Secrets) add
+   `FORM_ENDPOINT` (that URL) and `FORM_SECRET` (the same string) as secrets.
+5. Archive any older deployment (Deploy → Manage deployments) so its URL
+   stops working.
+
+Rows land in a "Website enquiries" tab. If either secret is missing, or the
+sheet can't be reached, the form hands the visitor to WhatsApp with their
+details filled in, so no enquiry is lost.
 
 **Spam limit.** The enquiry form allows 5 submissions a minute per visitor,
 counted by Cloudflare's rate-limiting binding (`ENQUIRY_LIMITER` in

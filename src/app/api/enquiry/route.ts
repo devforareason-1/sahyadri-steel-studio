@@ -9,13 +9,13 @@ import { locations } from "@/data/site";
 
 export const dynamic = "force-dynamic";
 
-// The Google Apps Script that writes enquiries to the sheet. It lives here,
-// not in data/site.ts, because site.ts is bundled into the browser and anyone
-// holding this URL can post to the sheet directly. Set FORM_ENDPOINT as a
-// secret on the Cloudflare Worker; the fallback keeps the form working until then.
-const FALLBACK_FORM_ENDPOINT =
-  "https://script.google.com/macros/s/AKfycbwICyZcW_1KM8eMQ0oS_SZ2c1VsYBxZPXVId6-vXBFKa2A-p5nb90Z_Pl2MEy5fU3Wz/exec";
-const formEndpoint = () => process.env.FORM_ENDPOINT?.trim() || FALLBACK_FORM_ENDPOINT;
+// The Google Apps Script that writes enquiries to the sheet
+// (scripts/enquiry-sheet.gs). Both values are Worker secrets: FORM_ENDPOINT is
+// the script's /exec URL and FORM_SECRET a shared string the script checks,
+// so the URL alone can't write to the sheet. Without them the form hands the
+// visitor to WhatsApp instead.
+const formEndpoint = () => process.env.FORM_ENDPOINT?.trim() || "";
+const formSecret = () => process.env.FORM_SECRET?.trim() || "";
 
 // Spam limit. On Cloudflare the ENQUIRY_LIMITER binding (wrangler.jsonc)
 // counts across the network. Without it (`next dev`), an in-memory count
@@ -160,21 +160,18 @@ async function sendViaResend(payload: DeliveryInput) {
 
 async function sendViaWebhook(payload: DeliveryInput) {
   const endpoint = formEndpoint();
-  if (!endpoint) return { attempted: false, ok: false };
+  const token = formSecret();
+  if (!endpoint || !token) return { attempted: false, ok: false };
 
   const fields = new URLSearchParams({
+    token,
     referenceId: payload.referenceId,
     name: payload.name,
     phone: payload.phone,
     ...(payload.email ? { email: payload.email } : {}),
-    city: payload.studio,
     studio: payload.studio,
     project: payload.project,
     preferredDay: payload.preferredDay,
-    // No longer asked on the form; still sent (empty) so the sheet's
-    // columns stay where they are.
-    dimensions: payload.dimensions,
-    budget: payload.budget,
     ...(payload.finishes ? { finishes: payload.finishes } : {}),
     message: payload.message,
     page: payload.page,
@@ -186,7 +183,11 @@ async function sendViaWebhook(payload: DeliveryInput) {
     redirect: "follow",
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`Webhook answered ${res.status}`);
+  if (!res.ok) throw new Error(`Sheet script answered ${res.status}`);
+  // Apps Script answers 200 even when the script fails, so trust only its
+  // own { ok: true }.
+  const answer = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+  if (!answer?.ok) throw new Error(`Sheet script refused: ${answer?.error ?? "not JSON"}`);
   return { attempted: true, ok: true };
 }
 
@@ -266,7 +267,7 @@ export async function POST(request: Request) {
   };
 
   const hasEmailChannel = Boolean(process.env.RESEND_API_KEY?.trim() && process.env.ENQUIRY_TO_EMAIL?.trim());
-  const hasWebhookChannel = Boolean(formEndpoint());
+  const hasWebhookChannel = Boolean(formEndpoint() && formSecret());
 
   if (!hasEmailChannel && !hasWebhookChannel) {
     return NextResponse.json(
