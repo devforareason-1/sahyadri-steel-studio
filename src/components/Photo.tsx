@@ -60,6 +60,7 @@ export default function Photo({
       unoptimized={image.src.startsWith("/") && !(image.src in imageVariants)}
       onError={() => setFailed(true)}
       className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`}
+      style={image.focus ? { objectPosition: image.focus } : undefined}
     />
   );
 }

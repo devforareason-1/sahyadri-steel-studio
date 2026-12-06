@@ -20,7 +20,7 @@ const PUBLIC = "public";
 const FOLDERS = ["images/accessories", "images/studio", "images/stock", "images/projects"];
 const WIDTHS = [480, 828, 1200, 1600, 2000];
 const QUALITY = 74;
-const PEXELS = [28726706, 6492385, 6538892, 6301184, 6492403];
+const PEXELS = [6538892, 6301184];
 
 sharp.cache(false);
 

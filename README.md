@@ -85,8 +85,9 @@ the enquiry form (`EnquiryForm.tsx`).
   rooms, kitchens first and large), Material (`WhySteel.tsx`: colour outside,
   steel inside; the one place the monsoon is mentioned), Instagram ("From the
   studio"), Process (with timings) and Visit (the two studios, booking and
-  WhatsApp). Testimonials appear between Process and Visit once
-  `testimonials` has real, consented reviews. The finish builder and partner
+  WhatsApp). Testimonials ("Homes, as lived in.") sit between Process and
+  Visit: short passages from homeowners' Google reviews of the Shivamogga
+  studio, in their own words. The finish builder and partner
   logos live on the kitchens page; the full enquiry form on `/contact`.
 - **Hero** (`Hero.tsx`): a short film that plays once a visit on load. A dark
   kitchen island's three pendants switch on one after another, warm light
@@ -170,8 +171,14 @@ Soft Sand `#CBB49A` (panels), Deep Espresso `#2B211B` (ink), Bronze Brown `#8253
 - **No wood in any image.** The studio works in steel and glass only, so
   no photograph may show wood fronts or wooden cabinetry. Wood-look finishes
   in the finish library are printed finishes on steel and are fine.
-- **Royalty-free images only** (Unsplash or Pexels licence) until the
-  studio's own photography is ready.
+- **Our own photographs first.** The `work…` entries in
+  `src/data/images.ts` are the studio's own installations
+  (`public/images/projects/`, resized to 2400px with EXIF and location data
+  removed). Originals stay in the git-ignored `source-material/` folder,
+  whose README maps each one to its site file. Room heroes and galleries
+  lead with them. Royalty-free images
+  (Unsplash or Pexels licence) fill only the slots with no strong photograph
+  of our own yet.
 - **Concepts stay labelled.** Stock images are shown as concept visuals.
   Add a location, client or budget to a project only once it is a real,
   completed job.

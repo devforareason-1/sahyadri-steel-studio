@@ -5,14 +5,14 @@
 // replace the value with a path such as "/images/projects/kitchen-01.jpg",
 // then run `node scripts/images.mjs` to make the sized copies.
 //
-// The studio works in stainless steel and glass only, so no image here
-// should show wood fronts or wooden fittings. The photographs below are
-// royalty-free concept images from Unsplash (Unsplash License) and Pexels
-// (Pexels License, saved in /images/stock/ by scripts/images.mjs), both
-// free for commercial use without attribution. Each
-// was checked to show steel, glass, lacquer or matte metal rather than
-// wooden cabinetry. They are illustrative only and do not show Sahyadri
-// Steel Studio projects.
+// "Our work" below are the studio's own installations, resized
+// to 2400px with their EXIF (camera and location) data removed. Everything
+// else is a royalty-free concept image from Unsplash (Unsplash License) or
+// Pexels (Pexels License, saved in /images/stock/ by scripts/images.mjs), free
+// for commercial use without attribution. Those are illustrative only and do
+// not show Sahyadri Steel Studio projects, so they stay only where there is no
+// strong photograph of our own yet. Each was checked to show steel, glass,
+// lacquer or matte metal rather than wooden cabinetry.
 //
 // An empty src shows a brushed-steel "photograph to come" plate with the
 // alt text, so the entries with src: "" double as a shot list for the
@@ -25,9 +25,70 @@ export type Img = {
   src: string;
   alt: string;
   ratio?: number; // width ÷ height, so galleries can show the whole picture
+  // Where a cropped frame should centre (CSS object-position), for photos
+  // whose subject is off-centre.
+  focus?: string;
 };
 
 export const images = {
+  /* Our work: the studio's own installations */
+  workGraphiteBar: {
+    src: "/images/projects/kitchen-graphite-breakfast-bar.jpg",
+    alt: "U-shaped kitchen in gloss white and taupe with a dark granite breakfast bar under three pendant lights",
+    ratio: 4 / 3,
+    focus: "22% 50%",
+  },
+  workGraphiteTall: {
+    src: "/images/projects/kitchen-graphite-glass-tall.jpg",
+    alt: "The same kitchen from the breakfast bar, with taupe tall units and a lit glass crockery cabinet",
+    ratio: 4 / 3,
+  },
+  workFromDining: {
+    src: "/images/projects/kitchen-from-dining.jpg",
+    alt: "Kitchen seen from the dining room through a dark stone-clad opening, its counters lit warmly",
+    ratio: 4 / 3,
+  },
+  workChampagne: {
+    src: "/images/projects/kitchen-champagne-plinth-light.jpg",
+    alt: "Champagne gloss kitchen run with a white quartz counter, lit from the plinth, beside a glass-fronted tall unit",
+    ratio: 2400 / 1634,
+  },
+  workBlackIsland: {
+    src: "/images/projects/kitchen-island-black-gloss.jpg",
+    alt: "Black gloss kitchen with built-in steel ovens and a white quartz waterfall island lit from below",
+    ratio: 1280 / 2400,
+  },
+  workSageIsland: {
+    src: "/images/projects/kitchen-sage-island.jpg",
+    alt: "Sage and white kitchen with a quartz island, green bar stools and woven pendant lights",
+    ratio: 4 / 3,
+  },
+  workTaupeU: {
+    src: "/images/projects/kitchen-taupe-u-shape.jpg",
+    alt: "Taupe gloss U-shaped kitchen with handle-less drawers, a lit marble backsplash and glass wall units",
+    ratio: 4 / 3,
+  },
+  workWardrobeInterior: {
+    src: "/images/projects/wardrobe-white-glass-interior.jpg",
+    alt: "White glass sliding wardrobe opened to show a pull-down hanging rail, a jewellery tray and a saree rack",
+    ratio: 1606 / 2400,
+  },
+  workWardrobeBronze: {
+    src: "/images/projects/wardrobe-bronze-frosted-glass.jpg",
+    alt: "Four sliding wardrobe doors in bronze and frosted glass, framed in champagne aluminium",
+    ratio: 1425 / 2400,
+  },
+  workWardrobeWhite: {
+    src: "/images/projects/wardrobe-white-glass-sliding.jpg",
+    alt: "Full-height white glass sliding wardrobe with a dark glass band across its two doors",
+    ratio: 1505 / 2400,
+  },
+  workVanity: {
+    src: "/images/projects/vanity-backlit-corner.jpg",
+    alt: "Wall-hung taupe vanity with a vessel basin on dark granite, framed by a backlit herringbone panel",
+    ratio: 1800 / 2400,
+  },
+
   /* Kitchens */
   // The home page's opening scene: starts in the dark, and scrolling switches
   // on its three pendants. Hero.tsx places the light on them, so another photo
@@ -36,55 +97,19 @@ export const images = {
     src: unsplash("photo-1582417746335-b781b445c610"),
     alt: "Kitchen island with a pale stone counter under three warm pendant lights, in a dark room",
   },
-  kitchenSteel: {
-    src: unsplash("photo-1639405069836-f82aa6dcb900"),
-    alt: "Kitchen with metallic graphite cabinetry, built-in steel appliances and a stone island",
-  },
   kitchenGraphite: {
     src: unsplash("photo-1600684388091-627109f3cd60"),
     alt: "Matte graphite handle-less kitchen with a slim chimney and a steel sink and tap",
   },
-  kitchenGrey: {
-    src: unsplash("photo-1782290546855-03a5def1d265"),
-    alt: "Grey handle-less L-shaped kitchen with tall units and a lit white counter",
-  },
   steelTap: {
     src: unsplash("photo-1784790601912-b30717b805b8"),
     alt: "Brushed-steel tap running into a double sink",
-  },
-  steelVessels: {
-    src: "/images/stock/pexels-28726706.jpg",
-    alt: "Stacked stainless-steel cooking pots, lit warmly in a kitchen",
-  },
-  plateBasket: {
-    src: unsplash("photo-1676907229752-ac14b0152b92"),
-    alt: "Looking down into a deep drawer fitted with a metal plate, bowl and cup organiser",
   },
 
   kitchenGlossGrey: {
     src: unsplash("photo-1682662045846-77f6e1ce55b4"),
     alt: "Gloss grey handle-less kitchen with lit marble backsplash and built-in black ovens",
     ratio: 3 / 2,
-  },
-  kitchenMatteCharcoal: {
-    src: unsplash("photo-1599941973480-33ce6bbca25d"),
-    alt: "Matte charcoal L-shaped kitchen with handle-less drawers under a wide window",
-    ratio: 2926 / 2718,
-  },
-  kitchenTallOven: {
-    src: unsplash("photo-1722605919304-02de79390a39"),
-    alt: "Metallic grey tall units with a built-in oven and a black stone counter",
-    ratio: 2 / 3,
-  },
-  kitchenGlassLit: {
-    src: unsplash("photo-1656646424775-23849832a088"),
-    alt: "Gloss grey kitchen with frosted-glass wall units, a steel-handled run and a white island",
-    ratio: 3 / 2,
-  },
-  steelPots: {
-    src: unsplash("photo-1604414499020-f9ac575bc5ec"),
-    alt: "Stainless-steel pots on a brushed-steel shelf, against the dark",
-    ratio: 2 / 3,
   },
 
   /* Kitchen accessories: uniform 800x1000 (4:5) stainless-steel studio visuals. */
@@ -126,14 +151,6 @@ export const images = {
   },
 
   /* Wardrobes */
-  wardrobeGlass: {
-    src: unsplash("photo-1672137233327-37b0c1049e77"),
-    alt: "Fitted wardrobe with glass-fronted hanging, lit shelves, sliding panels and a dressing niche",
-  },
-  glassShutters: {
-    src: "/images/stock/pexels-6492385.jpg",
-    alt: "Bedroom with a full-height glass wardrobe in slim metal profiles",
-  },
   mirrorWardrobe: {
     src: unsplash("photo-1722603929412-18920329dee3"),
     alt: "Sliding mirror wardrobe in slim black profiles, open to show the hanging",
@@ -201,16 +218,8 @@ export const images = {
     src: "/images/studio/material-trio.jpg",
     alt: "Three material samples on a stone counter: brushed steel, walnut and white marble",
   },
-  processSwatches: {
-    src: unsplash("photo-1667400104764-a5fd01a919b0"),
-    alt: "Designer holding a fan of colour swatches over a floor plan",
-  },
 
   /* Full home */
-  fullHome: {
-    src: "/images/stock/pexels-6492403.jpg",
-    alt: "Open-plan living and kitchen with glossy lacquered units",
-  },
   homeCharcoalIsland: {
     src: unsplash("photo-1687942691222-0876157ac76f"),
     alt: "High-rise living room opening onto a charcoal island and white handle-less kitchen",
