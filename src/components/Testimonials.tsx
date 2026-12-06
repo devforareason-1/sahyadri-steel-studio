@@ -13,7 +13,7 @@ function Attribution({ t }: { t: Testimonial }) {
   );
 }
 
-// Hidden until data/content.ts has at least one review. The client's words are
+// Hidden when data/content.ts has no reviews. The client's words are
 // what to read here, so they outrank the section's own heading.
 export default function Testimonials() {
   if (testimonials.length === 0) return null;
@@ -57,6 +57,10 @@ export default function Testimonials() {
               ))}
             </div>
           )}
+
+          <p className="caption mt-12 max-w-[560px]">
+            From Google reviews left by homeowners for our Shivamogga studio.
+          </p>
 
           {testimonials.some((t) => t.sample) && (
             <p className="caption mt-12 max-w-[560px]">

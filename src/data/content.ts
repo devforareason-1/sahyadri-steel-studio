@@ -199,8 +199,45 @@ export type Testimonial = {
   sample?: boolean;
 };
 
-// Hidden on the homepage until verified homeowner reviews are provided.
-export const testimonials: Testimonial[] = [];
+// From Google reviews homeowners left for the studio's Shivamogga showroom,
+// which traded under the Cromatica name before Sahyadri Steel Studio. Each is
+// the reviewer's own words, shortened to a sentence or two, choosing passages
+// that don't name the trading name or staff, so the quotes speak for the
+// studio. Spelling is as written. The
+// first is the lead quote. Before adding more, keep to reviews that describe
+// the work, not just a star rating.
+export const testimonials: Testimonial[] = [
+  {
+    quote:
+      "Never thought opting for steel would be so vibrant and colorful.",
+    name: "Saumya R.",
+    context: "Kitchen and wardrobes",
+  },
+  {
+    quote:
+      "Even after 2 years, I can confidently say the material quality is excellent, and the installation was done perfectly. The kitchen still looks great and functions very well.",
+    name: "Nash",
+    context: "Kitchen planned from abroad, completed in 2024",
+  },
+  {
+    quote:
+      "Initially, we considered a wooden modular kitchen, but their in-store demonstration changed our minds.",
+    name: "Uday C.",
+    context: "Kitchen",
+  },
+  {
+    quote:
+      "The Shimoga team patiently guided me through all the options, helped me choose the right layout, and made sure every detail matched my home's style.",
+    name: "Rajashree M.",
+    context: "Kitchen and bathroom vanities",
+  },
+  {
+    quote:
+      "During the colouring process, they kept us updated with progress photos and were open to adjusting the colour when we changed our mind.",
+    name: "Varsha B.",
+    context: "Steel TV unit and corner units",
+  },
+];
 
 /* ── Partner brands ─────────────────────────────────────────────────── */
 

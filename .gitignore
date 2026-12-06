@@ -45,3 +45,7 @@ cloudflare-env.d.ts
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw source material (original photos with EXIF/location data, review
+# exports with reviewer links); site-ready copies live in public/images/
+/source-material/

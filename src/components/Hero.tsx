@@ -19,6 +19,13 @@ import Photo from "./Photo";
 // How long the lighting film runs, in seconds.
 const FILM_LENGTH = 8;
 
+// The loading screen plays for at least LOADER_MIN after the page starts
+// loading (long enough for its drawing to finish and light), and never longer
+// than LOADER_MAX (so a slow photo can't hold the page), in milliseconds.
+const LOADER_MIN = 2600;
+const LOADER_MAX = 3000;
+const LOADER_FADE = 700;
+
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 function watchReducedMotion(onChange: () => void) {
   const query = window.matchMedia(REDUCED_MOTION);
@@ -76,6 +83,96 @@ function Actions() {
   );
 }
 
+const noSubscribe = () => () => {};
+
+// The loading screen: a kitchen drawn in hairlines, the way the studio first
+// draws yours (floor, tall units, wall cabinets, island, three pendants on
+// their cords), then the pendants light, middle first, as they do in the film
+// it hands over to. A caption walks through the studio's three verbs. Pure CSS
+// (globals.css, .hero-loader), so it runs from the first paint, before
+// JavaScript. Hero lifts it once the photo is in, after LOADER_MIN. Hidden by
+// CSS for a visitor who has seen the film this session, prefers reduced
+// motion or has no JavaScript.
+const PENDANTS = [220, 320, 420];
+
+function Line({ d, at }: { d: string; at: number }) {
+  return (
+    <path
+      d={d}
+      pathLength={1}
+      vectorEffect="non-scaling-stroke"
+      className="hero-loader-line"
+      style={{ animationDelay: `${at}ms` }}
+    />
+  );
+}
+
+function Loader({ ref }: { ref: React.Ref<HTMLDivElement> }) {
+  return (
+    <div ref={ref} data-state="on" aria-hidden="true" className="hero-loader bg-[#2b211b] text-ivory">
+      <div className="hero-loader-scene flex w-[min(720px,84vw)] flex-col items-center">
+        <svg viewBox="0 0 640 360" className="w-full overflow-visible" fill="none">
+          <defs>
+            <radialGradient id="loader-glow">
+              <stop offset="0" stopColor="rgb(255 190 115)" stopOpacity="0.55" />
+              <stop offset="1" stopColor="rgb(255 190 115)" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
+          {/* The light, behind the lines: pools under each shade, then the counter. */}
+          {PENDANTS.map((x, i) => (
+            <circle
+              key={x}
+              cx={x}
+              cy={176}
+              r={84}
+              fill="url(#loader-glow)"
+              className="hero-loader-glow"
+              style={{ animationDelay: `${i === 1 ? 1500 : 1650}ms` }}
+            />
+          ))}
+          <ellipse cx={320} cy={246} rx={230} ry={34} fill="url(#loader-glow)" className="hero-loader-glow" style={{ animationDelay: "1800ms" }} />
+
+          <g stroke="currentColor" strokeWidth={1} className="hero-loader-lines">
+            {/* Floor */}
+            <Line d="M20 340 H620" at={0} />
+            {/* Tall units */}
+            <Line d="M40 340 V70 H90 V340 M65 200 V220" at={150} />
+            <Line d="M600 340 V70 H550 V340 M575 200 V220" at={250} />
+            {/* Wall cabinets */}
+            <Line d="M90 70 H550 V140 H90 Z" at={350} />
+            <Line d="M205 70 V140 M320 70 V140 M435 70 V140" at={500} />
+            {/* Island: counter, body, drawers */}
+            <Line d="M150 240 H490 V254 H150 Z" at={650} />
+            <Line d="M165 254 V340 M475 254 V340 M268 254 V340 M372 254 V340" at={800} />
+            <Line d="M188 268 H246 M290 268 H350 M394 268 H452" at={950} />
+            {/* Pendants: cords, then shades */}
+            {PENDANTS.map((x, i) => (
+              <Line key={`c${x}`} d={`M${x} 0 V152`} at={1000 + i * 80} />
+            ))}
+            {PENDANTS.map((x, i) => (
+              <path
+                key={`s${x}`}
+                d={`M${x - 16} 176 L${x - 8} 152 H${x + 8} L${x + 16} 176 Z`}
+                pathLength={1}
+                vectorEffect="non-scaling-stroke"
+                className="hero-loader-line hero-loader-shade"
+                style={{ animationDelay: `${1150 + i * 80}ms, ${i === 1 ? 1500 : 1650}ms` }}
+              />
+            ))}
+          </g>
+        </svg>
+
+        <p className="relative mt-10 h-4 w-full text-center text-[11px] font-medium uppercase tracking-[0.42em] text-ivory/75 sm:text-[12px]">
+          <span className="hero-loader-word" style={{ animationDelay: "100ms" }}>Measured</span>
+          <span className="hero-loader-word" style={{ animationDelay: "800ms" }}>Designed</span>
+          <span className="hero-loader-word hero-loader-word-last" style={{ animationDelay: "1500ms" }}>Built in steel</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function Name({ className = "" }: { className?: string }) {
   return (
     <h1 id="hero-title" data-hero-name className={`flex flex-col items-center leading-none ${className}`}>
@@ -92,7 +189,7 @@ function Name({ className = "" }: { className?: string }) {
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="absolute left-1/2 top-1/2 aspect-[3/2] w-[min(max(100vw,125svh),155vw)] -translate-x-1/2 -translate-y-1/2 max-sm:top-[52%] max-sm:w-[155vw]">
+    <div className="absolute left-1/2 top-1/2 aspect-[3/2] w-[max(100vw,150svh)] -translate-x-1/2 -translate-y-1/2">
       {children}
       <div
         aria-hidden="true"
@@ -107,8 +204,8 @@ function Kitchen({ priority = false }: { priority?: boolean }) {
     <div className="absolute inset-0">
       <Photo
         image={images.kitchenIsland}
-        sizes="(max-width: 640px) 100vw, (max-aspect-ratio: 3/2) 130vh, 100vw"
-        quality={70}
+        sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
+        quality={80}
         priority={priority}
         loading={priority ? undefined : "eager"}
       />
@@ -149,8 +246,8 @@ function Scrim({ opacity }: { opacity?: MotionValue<number> }) {
   );
 }
 
-// Compact hero framing below the fixed header: headline & subtitle sit cleanly
-// in the upper-middle focal area while both CTA buttons anchor near the bottom edge.
+// The film fills the whole screen, under the fixed header: the name and
+// subtitle sit in the middle, the two buttons near the bottom edge.
 const STAGE_LAYOUT =
   "flex flex-col items-center justify-between px-[var(--gutter)] pt-[calc(var(--header-height)+clamp(44px,6svh,56px))] pb-[clamp(28px,4.5svh,44px)]";
 const WORDS_LAYOUT =
@@ -163,7 +260,7 @@ function StillHero() {
       data-hero
       data-tone="dark"
       aria-labelledby="hero-title"
-      className={`on-dark relative min-h-[500px] overflow-hidden bg-[#2b211b] text-ivory sm:h-[clamp(520px,68svh,640px)] ${STAGE_LAYOUT}`}
+      className={`on-dark relative h-svh min-h-[560px] overflow-hidden bg-[#2b211b] text-ivory ${STAGE_LAYOUT}`}
     >
       <Frame>
         <Kitchen priority />
@@ -191,16 +288,35 @@ export default function Hero() {
     () => false
   );
   const stage = useRef<HTMLDivElement>(null);
+  const loaderRef = useRef<HTMLDivElement>(null);
+  // Only a first visit this session has a film to load for. Read during render
+  // so a client-side return to the home page never flashes the loader.
+  const showLoader = useSyncExternalStore(noSubscribe, () => !filmPlayed(), () => true);
   const hurryRef = useRef<(() => void) | null>(null);
   const p = useMotionValue(0);
 
   useEffect(() => {
     const photo = stage.current?.querySelector<HTMLImageElement>("[data-lit] img");
+    const loader = loaderRef.current;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const later = (fn: () => void, ms: number) => timers.push(setTimeout(fn, ms));
+
+    // Fade the loading screen, then take it out of the way entirely.
+    let lifted = false;
+    const liftLoader = () => {
+      if (lifted || !loader) return;
+      lifted = true;
+      loader.dataset.state = "leaving";
+      later(() => (loader.dataset.state = "off"), LOADER_FADE);
+    };
+
     if (reduce || !stage.current) {
+      if (loader) loader.dataset.state = "off";
       p.set(1);
       return;
     }
     if (filmPlayed() || window.scrollY > 0) {
+      if (loader) loader.dataset.state = "off";
       noteFilmPlayed();
       p.set(1);
       delete document.documentElement.dataset.filmSeen;
@@ -208,32 +324,43 @@ export default function Hero() {
     }
 
     let film: ReturnType<typeof animate> | undefined;
-    let waiting: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
     const roll = () => {
       if (film) return;
-      clearTimeout(waiting);
       film = animate(p, 1, { duration: FILM_LENGTH, ease: "linear" });
     };
+    // The photo (and the name's font) are in: lift the loader and start the
+    // film with the fade, so the dark room is never seen standing still.
+    const reveal = () => {
+      if (cancelled || lifted) return;
+      liftLoader();
+      roll();
+    };
     const hurry = () => {
+      liftLoader();
       film?.stop();
-      clearTimeout(waiting);
       film = animate(p, 1, { duration: 0.5, ease: "easeOut" });
     };
 
     hurryRef.current = hurry;
-    if (!photo || photo.complete) roll();
-    else {
-      photo.addEventListener("load", roll, { once: true });
-      waiting = setTimeout(roll, 1800);
-    }
+    const photoReady = new Promise<void>((done) => {
+      if (!photo || photo.complete) return done();
+      photo.addEventListener("load", () => done(), { once: true });
+      photo.addEventListener("error", () => done(), { once: true });
+    });
+    const fontsReady = document.fonts?.ready.then(() => undefined) ?? Promise.resolve();
+    const minimum = new Promise<void>((done) => later(done, Math.max(0, LOADER_MIN - performance.now())));
+    Promise.all([photoReady, fontsReady, minimum]).then(reveal);
+    later(reveal, Math.max(0, LOADER_MAX - performance.now()));
+
     window.addEventListener("scroll", hurry, { once: true, passive: true });
     window.addEventListener("keydown", hurry, { once: true });
 
     return () => {
+      cancelled = true;
       hurryRef.current = null;
       film?.stop();
-      clearTimeout(waiting);
-      photo?.removeEventListener("load", roll);
+      timers.forEach(clearTimeout);
       window.removeEventListener("scroll", hurry);
       window.removeEventListener("keydown", hurry);
     };
@@ -273,10 +400,11 @@ export default function Hero() {
       aria-labelledby="hero-title"
       className="hero-scene on-dark relative bg-[#2b211b] text-ivory"
     >
+      {showLoader && <Loader ref={loaderRef} />}
       <div
         ref={stage}
         data-hero-stage
-        className={`relative min-h-[500px] overflow-hidden sm:h-[clamp(520px,68svh,640px)] ${STAGE_LAYOUT}`}
+        className={`relative h-svh min-h-[560px] overflow-hidden ${STAGE_LAYOUT}`}
       >
         <motion.div style={{ scale: photoScale, y: photoY }} className="absolute inset-0">
           <Frame>

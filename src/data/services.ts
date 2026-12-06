@@ -52,16 +52,14 @@ export const services: Service[] = [
       "Stainless-steel modular kitchens in Shivamogga and Udupi: plate baskets, pull-outs, tall pantry units and corner systems, planned around your kitchen.",
     intro:
       "An Indian kitchen works hard: heavy vessels, pressure cookers, water on every surface, a wash every day. We fit it out in stainless steel, from plate baskets to tall pantry pull-outs, so nothing swells, warps or sags with the years.",
-    image: images.kitchenSteel,
+    image: images.workGraphiteBar,
     gallery: [
-      images.kitchenGlossGrey,
-      images.plateBasket,
-      images.kitchenTallOven,
-      images.steelVessels,
-      images.kitchenGlassLit,
-      images.steelPots,
-      images.kitchenGrey,
-      images.kitchenMatteCharcoal,
+      images.workChampagne,
+      images.workBlackIsland,
+      images.workSageIsland,
+      images.workGraphiteTall,
+      images.workTaupeU,
+      images.workFromDining,
     ],
     considerations: [
       {
@@ -141,15 +139,14 @@ export const services: Service[] = [
       "Glass and steel wardrobes in Shivamogga and Udupi, with sliding or hinged shutters, lit interiors and steel fittings that never swell or warp.",
     intro:
       "Glass shutters in slim steel profiles let a wardrobe feel light, even when it fills a wall. Behind them, steel interiors are planned around what you own, and nothing swells or smells through the monsoon.",
-    image: images.wardrobeGlass,
+    image: images.workWardrobeInterior,
     gallery: [
-      images.wardrobeBronzeGlass,
+      images.workWardrobeBronze,
+      images.workWardrobeWhite,
+      images.workWardrobeInterior,
       images.wardrobeCorridor,
-      images.glassShutters,
       images.wardrobeSmokedGlass,
-      images.mirrorWardrobe,
       images.wardrobeFrostedGrid,
-      images.wardrobeGlass,
     ],
     considerations: [
       {
@@ -185,7 +182,7 @@ export const services: Service[] = [
         title: "Fluted & bronze-tinted glass",
         subtitle: "Privacy with texture",
         text: "Softens folded stacks behind vertical fluting or warm bronze tint while letting sensor lighting glow softly through.",
-        image: images.wardrobeBronzeGlass,
+        image: images.workWardrobeBronze,
       },
       {
         title: "Aristo sliding systems",
@@ -260,8 +257,9 @@ export const services: Service[] = [
       "Stainless-steel vanity units for bathrooms and wash areas in Shivamogga and Udupi, with mirror cabinets and glass shelves made for water.",
     intro:
       "A bathroom is the hardest room on furniture. Our vanities are built in stainless steel, so they stand up to water and steam for years, with mirrors, glass and storage planned around your basin.",
-    image: images.vanityMarble,
+    image: images.workVanity,
     gallery: [
+      images.workVanity,
       images.vanityBrass,
       images.vanityMarble,
       images.vanityMatteBlack,
@@ -392,16 +390,15 @@ export const services: Service[] = [
       "Full-home interiors in steel and glass in Shivamogga and Udupi: kitchen, wardrobes, vanities and living units, designed together by one team.",
     intro:
       "When you are building or renovating a whole home, we can take on every room: kitchen, wardrobes, vanities, and the TV, crockery and storage units between them, in one consistent language of steel and glass.",
-    image: images.fullHome,
+    image: images.workSageIsland,
     gallery: [
-      images.fullHome,
+      images.workFromDining,
+      images.workWardrobeInterior,
+      images.workVanity,
+      images.workChampagne,
+      images.workWardrobeBronze,
       images.homeMarbleLiving,
-      images.homeCharcoalIsland,
-      images.wardrobeBronzeGlass,
       images.homeWhiteOpenPlan,
-      images.vanityBlackMarble,
-      images.kitchenGrey,
-      images.mirrorWardrobe,
     ],
     considerations: [
       {
@@ -437,7 +434,7 @@ export const services: Service[] = [
         title: "Kitchen & wet utility",
         subtitle: "Heart of daily workflow",
         text: "Base baskets, tall pantry units, and adjacent utility sink cabinets engineered as one waterproof steel zone.",
-        image: images.kitchenSteel,
+        image: images.workTaupeU,
       },
       {
         title: "Living room TV & media walls",
@@ -455,13 +452,13 @@ export const services: Service[] = [
         title: "Bedroom wardrobes & dressers",
         subtitle: "Master, kids & guest rooms",
         text: "Floor-to-loft steel wardrobes, bedside consoles, and dressing bays tailored separately for each family member's clothing.",
-        image: images.wardrobeGlass,
+        image: images.workWardrobeWhite,
       },
       {
         title: "Bath & dining vanities",
         subtitle: "Moisture-proof continuity",
         text: "Matched wall-hung vanities and mirror cabinets built on the same schedule so bathrooms carry the home's exact palette.",
-        image: images.vanityBlackMarble,
+        image: images.workVanity,
       },
       {
         title: "Foyer shoe benches & passage storage",

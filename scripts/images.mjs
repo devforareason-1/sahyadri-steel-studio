@@ -10,17 +10,25 @@
 //    src/data/image-variants.ts. src/lib/image-loader.ts then serves each
 //    screen the smallest copy that is wide enough, as an image service would.
 //
+// Each copy is resized with Lanczos and lightly sharpened, which restores the
+// crispness that phone photos (already softened by the phone's own noise
+// reduction) lose when scaled down. A photo narrower than 1200px also gets an
+// enhanced 1200px copy (upscaled at most 1.5x, then sharpened), so a 3x phone
+// screen isn't left to stretch it with its own, softer, scaling.
+//
 // Run it again after adding or replacing a photograph. Existing copies are
-// skipped, so delete a copy to remake it.
+// skipped, so delete a copy (or all of public/images/_v/) to remake it.
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, extname } from "node:path";
 import sharp from "sharp";
 
 const PUBLIC = "public";
 const FOLDERS = ["images/accessories", "images/studio", "images/stock", "images/projects"];
-const WIDTHS = [480, 828, 1200, 1600, 2000];
-const QUALITY = 74;
-const PEXELS = [28726706, 6492385, 6538892, 6301184, 6492403];
+const WIDTHS = [480, 828, 1200, 1600, 2000, 2400];
+const QUALITY = 80;
+// Upscale small photographs to this width, if it is no more than 1.5x.
+const ENHANCE_TO = 1200;
+const PEXELS = [6538892, 6301184];
 
 sharp.cache(false);
 
@@ -60,6 +68,7 @@ async function makeVariants(file) {
   const widths = WIDTHS.filter((w) => w < width);
   if (!WIDTHS.includes(width) && width < WIDTHS[WIDTHS.length - 1]) widths.push(width);
   else if (WIDTHS.includes(width)) widths.push(width);
+  if (width < ENHANCE_TO && ENHANCE_TO / width <= 1.5) widths.push(ENHANCE_TO);
 
   const rel = relative(PUBLIC, file).replace(/\\/g, "/");
   const base = rel.slice("images/".length).replace(/\.[^.]+$/, "");
@@ -67,7 +76,14 @@ async function makeVariants(file) {
     const out = join(PUBLIC, "images/_v", `${base}-${w}.webp`);
     if (existsSync(out)) continue;
     mkdirSync(dirname(out), { recursive: true });
-    await sharp(file).resize({ width: w }).webp({ quality: QUALITY }).toFile(out);
+    const scale = w / width;
+    await sharp(file)
+      .rotate()
+      .resize({ width: w, kernel: "lanczos3" })
+      // Stronger for an upscale, gentle for a large downscale.
+      .sharpen({ sigma: scale > 1 ? 0.9 : scale > 0.6 ? 0.5 : 0.65, m1: 0.6, m2: 2 })
+      .webp({ quality: QUALITY, effort: 6, smartSubsample: true })
+      .toFile(out);
   }
   return [`/${rel}`, widths];
 }

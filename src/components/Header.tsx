@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { navigation } from "@/data/navigation";
 import { services } from "@/data/services";
@@ -22,6 +22,32 @@ export default function Header() {
   const solutionsRef = useRef<HTMLLIElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+
+  // Clear over a dark full-screen hero (the home page's film) until the page
+  // scrolls past it. Re-checked after each navigation, once the new page is in.
+  const watchHero = useCallback(
+    (onChange: () => void) => {
+      const frame = requestAnimationFrame(onChange);
+      window.addEventListener("scroll", onChange, { passive: true });
+      window.addEventListener("resize", onChange);
+      return () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener("scroll", onChange);
+        window.removeEventListener("resize", onChange);
+      };
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- resubscribe per page
+    [pathname]
+  );
+  const overHero = useSyncExternalStore(
+    watchHero,
+    () => {
+      const hero = document.querySelector('[data-hero][data-tone="dark"]');
+      const header = headerRef.current?.offsetHeight ?? 76;
+      return !!hero && hero.getBoundingClientRect().bottom > header;
+    },
+    () => pathname === "/"
+  );
 
   useEffect(() => {
     if (!solutionsOpen) return;
@@ -87,6 +113,7 @@ export default function Header() {
     <header
       ref={headerRef}
       data-solid=""
+      data-over-hero={overHero && !menuOpen ? "" : undefined}
       className={`site-header fixed inset-x-0 top-0 z-50 border-b border-line text-graphite ${
         menuOpen ? "bg-ivory" : "bg-ivory/95 backdrop-blur-md"
       }`}

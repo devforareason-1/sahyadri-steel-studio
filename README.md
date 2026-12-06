@@ -45,11 +45,30 @@ the Worker's *Variables and Secrets*:
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Build | The site's address, e.g. `https://sahyadristeelstudio.com` (no trailing slash). Used by the sitemap, robots.txt and link previews. |
 | `NEXT_PUBLIC_STUDIO_EMAIL` | Build | The email shown on the site. |
-| `FORM_ENDPOINT` | Secret | The Google Apps Script that records enquiries in the sheet. |
+| `FORM_ENDPOINT` | Secret | The `/exec` URL of the Google Apps Script that records enquiries in the sheet. |
+| `FORM_SECRET` | Secret | A long random string, the same as the script's `FORM_SECRET` property. |
 | `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL` | Secret | Optional: also email each enquiry through Resend. |
 
 Deploys keep the variables set in the dashboard (`--keep-vars`). For local
 values, use `.env.local`; it is not committed.
+
+**Enquiry form.** Enquiries go to a Google Sheet through the Apps Script in
+`scripts/enquiry-sheet.gs`, which can also email the studio. To set it up:
+
+1. Open the sheet → Extensions → Apps Script, and replace the code with
+   `scripts/enquiry-sheet.gs`.
+2. Project Settings → Script properties: add `FORM_SECRET` (a long random
+   string) and, optionally, `NOTIFY_EMAIL`.
+3. Deploy → New deployment → Web app, execute as *Me*, access *Anyone*.
+   Approve the permissions and copy the `/exec` URL.
+4. In Cloudflare (the Worker → Settings → Variables and Secrets) add
+   `FORM_ENDPOINT` (that URL) and `FORM_SECRET` (the same string) as secrets.
+5. Archive any older deployment (Deploy → Manage deployments) so its URL
+   stops working.
+
+Rows land in a "Website enquiries" tab. If either secret is missing, or the
+sheet can't be reached, the form hands the visitor to WhatsApp with their
+details filled in, so no enquiry is lost.
 
 **Spam limit.** The enquiry form allows 5 submissions a minute per visitor,
 counted by Cloudflare's rate-limiting binding (`ENQUIRY_LIMITER` in
@@ -85,8 +104,9 @@ the enquiry form (`EnquiryForm.tsx`).
   rooms, kitchens first and large), Material (`WhySteel.tsx`: colour outside,
   steel inside; the one place the monsoon is mentioned), Instagram ("From the
   studio"), Process (with timings) and Visit (the two studios, booking and
-  WhatsApp). Testimonials appear between Process and Visit once
-  `testimonials` has real, consented reviews. The finish builder and partner
+  WhatsApp). Testimonials ("Homes, as lived in.") sit between Process and
+  Visit: short passages from homeowners' Google reviews of the Shivamogga
+  studio, in their own words. The finish builder and partner
   logos live on the kitchens page; the full enquiry form on `/contact`.
 - **Hero** (`Hero.tsx`): a short film that plays once a visit on load. A dark
   kitchen island's three pendants switch on one after another, warm light
@@ -170,8 +190,14 @@ Soft Sand `#CBB49A` (panels), Deep Espresso `#2B211B` (ink), Bronze Brown `#8253
 - **No wood in any image.** The studio works in steel and glass only, so
   no photograph may show wood fronts or wooden cabinetry. Wood-look finishes
   in the finish library are printed finishes on steel and are fine.
-- **Royalty-free images only** (Unsplash or Pexels licence) until the
-  studio's own photography is ready.
+- **Our own photographs first.** The `work…` entries in
+  `src/data/images.ts` are the studio's own installations
+  (`public/images/projects/`, resized to 2400px with EXIF and location data
+  removed). Originals stay in the git-ignored `source-material/` folder,
+  whose README maps each one to its site file. Room heroes and galleries
+  lead with them. Royalty-free images
+  (Unsplash or Pexels licence) fill only the slots with no strong photograph
+  of our own yet.
 - **Concepts stay labelled.** Stock images are shown as concept visuals.
   Add a location, client or budget to a project only once it is a real,
   completed job.
